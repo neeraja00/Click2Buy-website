@@ -1,0 +1,15 @@
+{
+  "name": "click2buy-e2e",
+  "version": "1.0.0",
+  "description": "End-to-End QA Automation Suite for Click2Buy",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

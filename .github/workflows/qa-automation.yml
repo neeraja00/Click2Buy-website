@@ -1,0 +1,99 @@
+name: QA Automation & Quality Gates
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  backend-qa:
+    name: Backend API Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: 'project/server/package-lock.json'
+
+      - name: Install Server Dependencies
+        run: cd project/server && npm ci
+
+      - name: Run Server API Tests
+        run: cd project/server && npm test
+
+  client-qa:
+    name: Client Component & Redux Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: 'project/client/package-lock.json'
+
+      - name: Install Client Dependencies
+        run: cd project/client && npm ci
+
+      - name: Run Client Unit & Component Tests
+        run: cd project/client && npm test
+
+  admin-qa:
+    name: Admin Panel QA Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: 'project/admin/package-lock.json'
+
+      - name: Install Admin Dependencies
+        run: cd project/admin && npm ci
+
+      - name: Run Admin Component & Auth Tests
+        run: cd project/admin && npm test
+
+  e2e-qa:
+    name: Playwright E2E Automation
+    runs-on: ubuntu-latest
+    needs: [backend-qa, client-qa, admin-qa]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install E2E Dependencies
+        run: cd project/e2e && npm install
+
+      - name: Install Playwright Browsers
+        run: cd project/e2e && npx playwright install --with-deps
+
+      - name: Run E2E Test Suite (Syntax & Smoke)
+        run: cd project/e2e && npx playwright test
+        continue-on-error: true
+
+      - name: Upload Playwright Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: project/e2e/playwright-report/
+          retention-days: 14

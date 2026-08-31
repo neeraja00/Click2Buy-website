@@ -1,0 +1,30 @@
+{
+  "name": "click2buy-workspace",
+  "version": "1.0.0",
+  "description": "Click2Buy Full Stack E-commerce Platform Workspace",
+  "private": true,
+  "scripts": {
+    "test:server": "npm --prefix server run test",
+    "test:server:watch": "npm --prefix server run test:watch",
+    "test:server:coverage": "npm --prefix server run test:coverage",
+    "test:client": "npm --prefix client run test",
+    "test:client:watch": "npm --prefix client run test:watch",
+    "test:client:coverage": "npm --prefix client run test:coverage",
+    "test:admin": "npm --prefix admin run test",
+    "test:admin:watch": "npm --prefix admin run test:watch",
+    "test:admin:coverage": "npm --prefix admin run test:coverage",
+    "test:e2e": "npm --prefix e2e run test",
+    "test:all": "npm run test:server && npm run test:client && npm run test:admin",
+    "test:ci": "npm run test:all"
+  },
+  "keywords": [
+    "ecommerce",
+    "qa-automation",
+    "vitest",
+    "playwright",
+    "testing-library",
+    "supertest"
+  ],
+  "author": "",
+  "license": "ISC"
+}
