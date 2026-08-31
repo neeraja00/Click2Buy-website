@@ -1,6 +1,6 @@
 # 🛒 Click2Buy — Full-Stack E-Commerce & QA Automation Platform
 
-[![CI/CD Quality Gates](https://github.com/your-username/click2buy/actions/workflows/qa-automation.yml/badge.svg)](https://github.com/your-username/click2buy/actions)
+[![CI/CD Quality Gates](https://github.com/neeraja00/Click2Buy-website/actions/workflows/qa-automation.yml/badge.svg)](https://github.com/neeraja00/Click2Buy-website/actions)
 [![Test Suite Status](https://img.shields.io/badge/tests-50%2B%20passing-brightgreen.svg)](./TEST_CASES_SPECIFICATION.md)
 [![Test Automation](https://img.shields.io/badge/QA%20Automation-Vitest%20%7C%20RTL%20%7C%20Playwright-blue.svg)](./QA_AUTOMATION.md)
 [![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Redux%20Toolkit-61DAFB?logo=react&logoColor=black)](./client)
@@ -99,8 +99,8 @@ This repository contains a complete, production-grade Quality Assurance portfoli
 
 ### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/your-username/click2buy.git
-cd click2buy/project
+git clone https://github.com/neeraja00/Click2Buy-website.git
+cd Click2Buy-website/project
 
 # Install root, server, client, admin, and e2e dependencies
 npm install
