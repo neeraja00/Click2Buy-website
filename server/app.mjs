@@ -17,26 +17,32 @@ const app = express();
 
 // CORS configuration
 const allowedOrigins = [
-  'http://localhost:5173', // Vite default
-  'http://localhost:3000', // Common React port
-  'http://localhost:8000', // Server
-  'http://127.0.0.1:5173', // Alternative localhost
-  'http://127.0.0.1:3000', // Alternative localhost
-  'http://10.0.2.2:8000',  // Android emulator
-  'http://10.0.2.2:8081'   // Android emulator alternative
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:8000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:3000',
+  process.env.CLIENT_URL,
+  process.env.ADMIN_URL,
+  ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : [])
 ].filter(Boolean);
 
 app.use(
   cors({
     origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps, curl, or server-to-server)
       if (!origin) return callback(null, true);
-      if (process.env.NODE_ENV !== 'production') {
+      
+      // Allow any localhost, configured origin, or *.vercel.app domain
+      if (
+        process.env.NODE_ENV !== 'production' ||
+        allowedOrigins.includes(origin) ||
+        origin.endsWith('.vercel.app') ||
+        origin.endsWith('.onrender.com')
+      ) {
         return callback(null, true);
       }
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
+      return callback(new Error(`Not allowed by CORS: ${origin}`));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
