@@ -23,6 +23,7 @@ const PaymentSuccess = () => {
 
   const orderId = searchParams.get("order_id");
   const paymentIntentId = searchParams.get("payment_intent");
+  const sessionId = searchParams.get("session_id");
 
   useEffect(() => {
     const fetchOrder = async () => {
@@ -33,6 +34,27 @@ const PaymentSuccess = () => {
 
       try {
         const token = localStorage.getItem("token");
+
+        // If returned from a live or test Stripe session, verify with backend
+        if (sessionId) {
+          try {
+            await fetch("http://localhost:8000/api/payment/verify", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                orderId,
+                sessionId,
+                gateway: "stripe",
+              }),
+            });
+          } catch (verErr) {
+            console.warn("Payment verify call warning:", verErr);
+          }
+        }
+
         const response = await fetch(
           `http://localhost:8000/api/order/user/${orderId}`,
           {
@@ -44,11 +66,6 @@ const PaymentSuccess = () => {
         const data = await response.json();
         if (data.success) {
           setOrder(data.order);
-          // Optional: Check if order is actually paid
-          if (data.order.paymentStatus !== "paid") {
-            // In a real app we might redirect or show a warning, 
-            // but for now we just show what we have.
-          }
         } else {
           toast.error("Order not found");
           navigate("/orders");
@@ -63,7 +80,7 @@ const PaymentSuccess = () => {
     };
 
     fetchOrder();
-  }, [orderId, navigate]);
+  }, [orderId, sessionId, navigate]);
 
   const handlePrint = () => {
     window.print();
@@ -265,35 +282,65 @@ const PaymentSuccess = () => {
                   </h2>
                 </div>
                 <div className="divide-y divide-gray-200">
-                  {order.items.map((item, index) => (
-                    <div
-                      key={index}
-                      className="p-6 flex items-center space-x-4"
-                    >
-                      <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                        {item.image && (
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                          />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-medium text-gray-900 truncate">
-                          {item.name}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          Quantity: {item.quantity}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg font-semibold text-gray-900">
-                          <PriceFormat amount={item.price * item.quantity} />
+                  {order.items.map((item, index) => {
+                    const productName =
+                      item.productName ||
+                      item.name ||
+                      item.productId?.name ||
+                      "Product";
+
+                    const productImage =
+                      item.productImage ||
+                      item.image ||
+                      item.productId?.images?.[0] ||
+                      item.productId?.image ||
+                      "/placeholder.png";
+
+                    const price = Number(
+                      item.price !== undefined && item.price !== null
+                        ? item.price
+                        : item.productId?.price !== undefined && item.productId?.price !== null
+                        ? item.productId.price
+                        : 0
+                    );
+
+                    const quantity = Number(item.quantity || 1);
+                    const subtotal = Number(
+                      item.subtotal !== undefined && item.subtotal !== null
+                        ? item.subtotal
+                        : price * quantity
+                    );
+
+                    return (
+                      <div
+                        key={index}
+                        className="p-6 flex items-center space-x-4"
+                      >
+                        <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                          {productImage && (
+                            <img
+                              src={productImage}
+                              alt={productName}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-lg font-medium text-gray-900 truncate">
+                            {productName}
+                          </h3>
+                          <p className="text-sm text-gray-600">
+                            Quantity: {quantity}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-semibold text-gray-900">
+                            <PriceFormat amount={subtotal} />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </motion.div>
 

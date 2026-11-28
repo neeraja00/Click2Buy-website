@@ -4,6 +4,11 @@
   "description": "Click2Buy Full Stack E-commerce Platform Workspace",
   "private": true,
   "scripts": {
+    "dev": "npx --yes concurrently -n \"SERVER,CLIENT,ADMIN\" -c \"blue,green,magenta\" \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:admin\"",
+    "start": "npm run dev",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev:admin": "npm --prefix admin run dev",
     "test:server": "npm --prefix server run test",
     "test:server:watch": "npm --prefix server run test:watch",
     "test:server:coverage": "npm --prefix server run test:coverage",
@@ -26,5 +31,8 @@
     "supertest"
   ],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
 }

@@ -175,15 +175,12 @@ const listProducts = async (req, res) => {
       filter.isAvailable = true;
     }
 
-    // Filter by type
+    // Filter by type (support synonyms: new_arrivals / new, best_sellers / bestseller / featured)
     if (_type) {
-      const typeLower = _type.toLowerCase();
-      if (typeLower.includes("new")) {
-        filter._type = { $in: ["new", "new_arrivals", "newArrivals", "new-arrivals", "new_arrival"] };
-      } else if (typeLower.includes("best") || typeLower.includes("seller")) {
-        filter._type = { $in: ["bestseller", "bestsellers", "best_sellers", "best-sellers", "bestSeller"] };
-      } else if (typeLower.includes("offer") || typeLower.includes("special")) {
-        filter._type = { $in: ["offer", "offers", "special_offers", "specialOffers", "special_offer"] };
+      if (_type === "new_arrivals" || _type === "new") {
+        filter._type = { $in: ["new_arrivals", "new", "new_arrival"] };
+      } else if (_type === "best_sellers" || _type === "bestseller") {
+        filter._type = { $in: ["best_sellers", "bestseller", "featured"] };
       } else {
         filter._type = _type;
       }
@@ -201,11 +198,7 @@ const listProducts = async (req, res) => {
 
     // Filter by offer
     if (offer === "true") {
-      filter.$or = [
-        { offer: true },
-        { discountedPercentage: { $gt: 0 } },
-        { _type: { $in: ["offer", "offers", "special_offers", "specialOffers", "special_offer"] } },
-      ];
+      filter.offer = true;
     }
 
     // Filter by onSale

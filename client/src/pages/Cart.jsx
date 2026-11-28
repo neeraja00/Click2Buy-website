@@ -23,6 +23,8 @@ import {
   FaMoneyBillWave,
   FaCheckCircle,
   FaArrowLeft,
+  FaQrcode,
+  FaCopy,
 } from "react-icons/fa";
 
 const Cart = () => {
@@ -61,6 +63,8 @@ const Cart = () => {
     cardholderName: "",
   });
   const [upiId, setUpiId] = useState("");
+  const [upiMode, setUpiMode] = useState("qr"); // "qr" or "id"
+  const [vpaCopied, setVpaCopied] = useState(false);
 
   // Order success
   const [orderId, setOrderId] = useState("");
@@ -190,8 +194,8 @@ const Cart = () => {
       }
     }
 
-    if (paymentMethod === "upi" && !upiId) {
-      toast.error("Please enter UPI ID");
+    if (paymentMethod === "upi" && upiMode === "id" && !upiId.trim()) {
+      toast.error("Please enter your UPI ID");
       return;
     }
 
@@ -697,24 +701,90 @@ const Cart = () => {
                     }`}
                   onClick={() => setPaymentMethod("upi")}
                 >
-                  <div className="flex items-center gap-3 mb-3">
+                  <div className="flex items-center gap-3 mb-2">
                     <input
                       type="radio"
                       checked={paymentMethod === "upi"}
                       onChange={() => setPaymentMethod("upi")}
-                      className="w-4 h-4"
+                      className="w-4 h-4 text-blue-600 cursor-pointer"
                     />
                     <FaMobileAlt className="w-5 h-5 text-purple-600" />
                     <span className="font-semibold text-gray-900">UPI</span>
                   </div>
+
                   {paymentMethod === "upi" && (
-                    <input
-                      type="text"
-                      value={upiId}
-                      onChange={(e) => setUpiId(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="Enter UPI ID (e.g., name@upi)"
-                    />
+                    <div className="mt-3 pl-7 space-y-3" onClick={(e) => e.stopPropagation()}>
+                      {/* Sub-tabs: Scan QR Code or Enter UPI ID */}
+                      <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+                        <button
+                          type="button"
+                          onClick={() => setUpiMode("qr")}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                            upiMode === "qr"
+                              ? "bg-white text-blue-600 shadow-sm"
+                              : "text-gray-600 hover:text-gray-900"
+                          }`}
+                        >
+                          <FaQrcode className="w-3.5 h-3.5" />
+                          <span>Scan QR Code</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setUpiMode("id")}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                            upiMode === "id"
+                              ? "bg-white text-blue-600 shadow-sm"
+                              : "text-gray-600 hover:text-gray-900"
+                          }`}
+                        >
+                          <FaMobileAlt className="w-3.5 h-3.5" />
+                          <span>Enter UPI ID</span>
+                        </button>
+                      </div>
+
+                      {/* View 1: QR Code Scanner */}
+                      {upiMode === "qr" ? (
+                        <div className="bg-white rounded-xl border border-gray-200 p-4 text-center max-w-sm">
+                          <p className="text-xs text-gray-600 mb-2 font-medium">
+                            Scan with GPay, PhonePe, Paytm or any UPI App
+                          </p>
+                          <div className="inline-block p-2 bg-white rounded-lg border border-gray-200 shadow-sm">
+                            <img
+                              src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+                                `upi://pay?pa=click2buy@upi&pn=Click2Buy%20Store&am=${discount}&cu=INR`
+                              )}`}
+                              alt="UPI QR Code"
+                              className="w-40 h-40 object-contain mx-auto"
+                            />
+                          </div>
+                          <div className="mt-3 flex items-center justify-between bg-gray-50 px-3 py-1.5 rounded-md border text-xs">
+                            <span className="font-mono text-gray-700">UPI ID: click2buy@upi</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard?.writeText("click2buy@upi");
+                                setVpaCopied(true);
+                                toast.success("UPI ID copied!");
+                                setTimeout(() => setVpaCopied(false), 2000);
+                              }}
+                              className="text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1"
+                            >
+                              <FaCopy className="w-3 h-3" />
+                              {vpaCopied ? "Copied" : "Copy"}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        /* View 2: Enter UPI ID Input */
+                        <input
+                          type="text"
+                          value={upiId}
+                          onChange={(e) => setUpiId(e.target.value)}
+                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-sm font-mono"
+                          placeholder="Enter your UPI ID (e.g., name@upi)"
+                        />
+                      )}
+                    </div>
                   )}
                 </div>
 

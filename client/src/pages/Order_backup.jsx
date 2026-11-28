@@ -483,10 +483,10 @@ const Order = () => {
                                   key={index}
                                   className="w-8 h-8 bg-gray-100 rounded-full border-2 border-white overflow-hidden"
                                 >
-                                  {item.image && (
+                                  {(item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image) && (
                                     <img
-                                      src={item.image}
-                                      alt={item.name}
+                                      src={item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image}
+                                      alt={item.productName || item.name || item.productId?.name || "Product"}
                                       className="w-full h-full object-cover"
                                     />
                                   )}
@@ -506,7 +506,7 @@ const Order = () => {
                                 {order.items.length !== 1 ? "s" : ""}
                               </div>
                               <div className="text-sm text-gray-500 truncate max-w-xs">
-                                {order.items[0]?.name}
+                                {order.items[0]?.productName || order.items[0]?.name || order.items[0]?.productId?.name || "Product"}
                                 {order.items.length > 1 &&
                                   `, +${order.items.length - 1} more`}
                               </div>
@@ -745,29 +745,29 @@ const Order = () => {
                           }`}
                         >
                           <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                            {item.image && (
+                            {(item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image) && (
                               <img
-                                src={item.image}
-                                alt={item.name}
+                                src={item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image}
+                                alt={item.productName || item.name || item.productId?.name || "Product"}
                                 className="w-full h-full object-cover"
                               />
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="text-sm font-medium text-gray-900">
-                              {item.name}
+                              {item.productName || item.name || item.productId?.name || "Product"}
                             </h4>
                             <p className="text-sm text-gray-600">
-                              Quantity: {item.quantity}
+                              Quantity: {item.quantity || 1}
                             </p>
                             <p className="text-sm text-gray-600">
-                              Unit Price: <PriceFormat amount={item.price} />
+                              Unit Price: <PriceFormat amount={item.price ?? item.productId?.price ?? 0} />
                             </p>
                           </div>
                           <div className="text-right">
                             <div className="text-lg font-semibold text-gray-900">
                               <PriceFormat
-                                amount={item.price * item.quantity}
+                                amount={item.subtotal ?? ((item.price ?? item.productId?.price ?? 0) * (item.quantity || 1))}
                               />
                             </div>
                           </div>

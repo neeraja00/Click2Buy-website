@@ -15,6 +15,9 @@ import {
   FaArrowLeft,
   FaSpinner,
   FaLock,
+  FaMobileAlt,
+  FaQrcode,
+  FaCopy,
 } from "react-icons/fa";
 
 const Checkout = () => {
@@ -23,7 +26,16 @@ const Checkout = () => {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [paymentStep, setPaymentStep] = useState("selection"); // 'selection', 'card', 'processing'
-  const [processingPayment, setProcessingPayment] = useState(false);
+  const [selectedMethod, setSelectedMethod] = useState("upi");
+  const [upiSubMode, setUpiSubMode] = useState("qr"); // "qr" or "id"
+  const [upiIdInput, setUpiIdInput] = useState("");
+  const [checkoutVpaCopied, setCheckoutVpaCopied] = useState(false);
+  const [cardForm, setCardForm] = useState({
+    cardNumber: "",
+    expiry: "",
+    cvv: "",
+    cardholderName: "",
+  });
 
   const fetchOrderDetails = useCallback(async () => {
     try {
@@ -58,52 +70,76 @@ const Checkout = () => {
     }
   }, [orderId, fetchOrderDetails]);
 
-  const handlePaymentSelection = (paymentMethod) => {
-    if (paymentMethod === "card") {
-      setPaymentStep("card");
-    } else if (paymentMethod === "cod") {
-      // In a real app, you might want to call an endpoint to confirm COD
-      toast.success("Order confirmed with Cash on Delivery");
-      navigate("/orders"); // Or stay here/show success
-    }
-  };
-
-  const handleMockPayment = async () => {
+  const handleConfirmOrder = async () => {
     setProcessingPayment(true);
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(
-        "http://localhost:8000/api/payment/process-mock-payment",
-        {
+
+      if (selectedMethod === "upi") {
+        if (upiSubMode === "id" && !upiIdInput.trim()) {
+          toast.error("Please enter your UPI ID");
+          setProcessingPayment(false);
+          return;
+        }
+
+        const vpaValue = upiSubMode === "id" ? upiIdInput.trim() : "click2buy@upi";
+
+        const res = await fetch("http://localhost:8000/api/payment/verify-upi-qr", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ orderId }),
+          body: JSON.stringify({
+            orderId: order._id,
+            referenceId: `UPI_${Date.now()}`,
+            vpa: vpaValue,
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast.success("UPI payment successful!");
+          navigate(`/payment-success?order_id=${order._id}&payment_intent=upi_direct`);
+        } else {
+          toast.error(data.message || "UPI payment failed");
         }
-      );
+      } else if (selectedMethod === "card") {
+        if (
+          !cardForm.cardNumber ||
+          !cardForm.expiry ||
+          !cardForm.cvv ||
+          !cardForm.cardholderName
+        ) {
+          toast.error("Please fill in all card details");
+          setProcessingPayment(false);
+          return;
+        }
 
-      const data = await response.json();
-
-      if (data.success) {
-        toast.success("Payment Successful!");
-        navigate(
-          `/payment-success?order_id=${orderId}&payment_intent=mock_payment_id`
-        );
-      } else {
-        toast.error(data.message || "Payment failed");
+        const res = await fetch("http://localhost:8000/api/payment/process-mock-payment", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ orderId: order._id }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast.success("Card payment successful!");
+          navigate(`/payment-success?order_id=${order._id}&payment_intent=card_direct`);
+        } else {
+          toast.error(data.message || "Card payment failed");
+        }
+      } else if (selectedMethod === "cod") {
+        toast.success("Order confirmed with Cash on Delivery!");
+        navigate(`/payment-success?order_id=${order._id}&payment_intent=cod`);
       }
     } catch (error) {
       console.error("Payment error:", error);
-      toast.error("Something went wrong processing payment");
+      toast.error("Error processing payment");
     } finally {
       setProcessingPayment(false);
     }
-  };
-
-  const handleCancelPayment = () => {
-    setPaymentStep("selection");
   };
 
   const getStatusColor = (status) => {
@@ -238,36 +274,65 @@ const Checkout = () => {
                 </h2>
               </div>
               <div className="divide-y divide-gray-200">
-                {order.items.map((item, index) => (
-                  <div key={index} className="p-6 flex items-center space-x-4">
-                    <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                      {item.image && (
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-medium text-gray-900 truncate">
-                        {item.name}
-                      </h3>
-                      <p className="text-sm text-gray-600">
-                        Quantity: {item.quantity}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-semibold text-gray-900">
-                        <PriceFormat amount={item.price} />
+                {order.items.map((item, index) => {
+                  const productName =
+                    item.productName ||
+                    item.name ||
+                    item.productId?.name ||
+                    "Product";
+
+                  const productImage =
+                    item.productImage ||
+                    item.image ||
+                    item.productId?.images?.[0] ||
+                    item.productId?.image ||
+                    "/placeholder.png";
+
+                  const price = Number(
+                    item.price !== undefined && item.price !== null
+                      ? item.price
+                      : item.productId?.price !== undefined && item.productId?.price !== null
+                      ? item.productId.price
+                      : 0
+                  );
+
+                  const quantity = Number(item.quantity || 1);
+                  const subtotal = Number(
+                    item.subtotal !== undefined && item.subtotal !== null
+                      ? item.subtotal
+                      : price * quantity
+                  );
+
+                  return (
+                    <div key={index} className="p-6 flex items-center space-x-4">
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                        {productImage && (
+                          <img
+                            src={productImage}
+                            alt={productName}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
                       </div>
-                      <div className="text-sm text-gray-600">
-                        Total:{" "}
-                        <PriceFormat amount={item.price * item.quantity} />
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg font-medium text-gray-900 truncate">
+                          {productName}
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          Quantity: {quantity}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-semibold text-gray-900">
+                          <PriceFormat amount={price} />
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          Total: <PriceFormat amount={subtotal} />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -341,139 +406,222 @@ const Checkout = () => {
               {/* Payment Options */}
               {order.paymentStatus === "pending" && (
                 <div className="space-y-4">
-                  {paymentStep === "selection" && (
-                    <>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                        Choose Payment Method
-                      </h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">
+                    Payment Method
+                  </h3>
 
-                      {order.paymentMethod === "cod" ? (
-                        <div className="space-y-3">
-                          <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                            <div className="flex items-center gap-3">
-                              <FaMoneyBillWave className="w-6 h-6 text-green-600" />
-                              <div>
-                                <h4 className="font-semibold text-green-800">
-                                  Cash on Delivery
-                                </h4>
-                                <p className="text-sm text-green-700">
-                                  Pay when your order is delivered
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-
-                          <button
-                            onClick={() => handlePaymentSelection("card")}
-                            className="w-full flex items-center justify-center gap-3 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
-                          >
-                            <FaCreditCard className="w-5 h-5" />
-                            Pay Online Now
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => handlePaymentSelection("card")}
-                            className="w-full flex items-center justify-center gap-3 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
-                          >
-                            <FaCreditCard className="w-5 h-5" />
-                            Pay with Card
-                          </button>
-
-                          <button
-                            onClick={() => handlePaymentSelection("cod")}
-                            className="w-full flex items-center justify-center gap-3 bg-gray-100 text-gray-900 py-3 px-4 rounded-lg hover:bg-gray-200 transition-colors font-medium"
-                          >
-                            <FaMoneyBillWave className="w-5 h-5" />
-                            Cash on Delivery
-                          </button>
-                        </>
-                      )}
-                    </>
-                  )}
-
-                  {paymentStep === "card" && (
-                    <div className="space-y-4 animate-fadeIn">
-                      <div className="flex items-center gap-3 mb-4">
-                        <button
-                          onClick={handleCancelPayment}
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                        >
-                          <FaArrowLeft className="w-4 h-4 text-gray-600" />
-                        </button>
-                        <h3 className="text-lg font-semibold text-gray-900">
-                          Secure Payment
-                        </h3>
-                      </div>
-
-                      {/* Mock Credit Card UI */}
-                      <div className="relative w-full max-w-sm mx-auto mb-6">
-                        <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-6 shadow-xl text-white">
-                          {/* Chip */}
-                          <div className="mb-6">
-                            <div className="w-12 h-8 bg-yellow-400 rounded-lg opacity-80"></div>
-                          </div>
-                          <div className="space-y-4">
-                            <div className="flex justify-between items-center">
-                              <div className="text-lg font-mono tracking-widest">
-                                •••• •••• •••• 4242
-                              </div>
-                            </div>
-                            <div className="flex justify-between items-end">
-                              <div>
-                                <div className="text-xs opacity-75 mb-1">Card Holder</div>
-                                <div className="font-medium tracking-wide">DEMO USER</div>
-                              </div>
-                              <div>
-                                <div className="text-xs opacity-75 mb-1">Expires</div>
-                                <div className="font-medium tracking-wide">12/25</div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                        <p className="text-sm text-blue-800 flex items-start gap-2">
-                          <FaCheckCircle className="mt-1 flex-shrink-0" />
-                          This is a secure mock payment. No real money will be deducted.
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between mb-4 px-1">
-                        <span className="text-gray-600">Total Amount</span>
-                        <span className="text-xl font-bold text-gray-900">
-                          <PriceFormat amount={order.amount} />
-                        </span>
-                      </div>
-
-                      <button
-                        onClick={handleMockPayment}
-                        disabled={processingPayment}
-                        className="w-full bg-blue-600 text-white py-4 px-4 rounded-xl hover:bg-blue-700 disabled:opacity-70 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl font-bold text-lg flex items-center justify-center gap-2"
-                      >
-                        {processingPayment ? (
-                          <>
-                            <FaSpinner className="w-5 h-5 animate-spin" />
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            <FaLock className="w-4 h-4" />
-                            Pay Now
-                          </>
-                        )}
-                      </button>
-
-                      <div className="text-center mt-4">
-                        <p className="text-xs text-gray-500">
-                          <FaLock className="inline w-3 h-3 mr-1" />
-                          Payments are secure and encrypted
-                        </p>
-                      </div>
+                  {/* UPI Option */}
+                  <div
+                    onClick={() => setSelectedMethod("upi")}
+                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
+                      selectedMethod === "upi"
+                        ? "border-blue-600 bg-blue-50/50 shadow-sm"
+                        : "border-gray-200 hover:border-gray-300 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="paymentMethodRadio"
+                        checked={selectedMethod === "upi"}
+                        onChange={() => setSelectedMethod("upi")}
+                        className="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      />
+                      <FaMobileAlt className="w-5 h-5 text-purple-600" />
+                      <span className="font-semibold text-gray-900">UPI</span>
                     </div>
-                  )}
+
+                    {selectedMethod === "upi" && (
+                      <div className="mt-3 pl-7 space-y-3" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+                          <button
+                            type="button"
+                            onClick={() => setUpiSubMode("qr")}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                              upiSubMode === "qr"
+                                ? "bg-white text-blue-600 shadow-sm"
+                                : "text-gray-600 hover:text-gray-900"
+                            }`}
+                          >
+                            <FaQrcode className="w-3.5 h-3.5" />
+                            <span>Scan QR Code</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setUpiSubMode("id")}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                              upiSubMode === "id"
+                                ? "bg-white text-blue-600 shadow-sm"
+                                : "text-gray-600 hover:text-gray-900"
+                            }`}
+                          >
+                            <FaMobileAlt className="w-3.5 h-3.5" />
+                            <span>Enter UPI ID</span>
+                          </button>
+                        </div>
+
+                        {upiSubMode === "qr" ? (
+                          <div className="bg-white rounded-xl border border-gray-200 p-4 text-center max-w-xs shadow-sm">
+                            <p className="text-xs text-gray-600 mb-2 font-medium">
+                              Scan with GPay, PhonePe, Paytm, or any UPI App
+                            </p>
+                            <div className="inline-block p-2 bg-white rounded-lg border border-gray-200 shadow-inner">
+                              <img
+                                src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+                                  `upi://pay?pa=click2buy@upi&pn=Click2Buy%20Store&am=${order.amount}&cu=INR&tn=Order%20${order._id}`
+                                )}`}
+                                alt="UPI QR Code"
+                                className="w-40 h-40 object-contain mx-auto"
+                              />
+                            </div>
+                            <div className="mt-3 flex items-center justify-between bg-gray-50 px-3 py-1.5 rounded-md border text-xs">
+                              <span className="font-mono text-gray-700">click2buy@upi</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText("click2buy@upi");
+                                  setCheckoutVpaCopied(true);
+                                  toast.success("UPI ID copied!");
+                                  setTimeout(() => setCheckoutVpaCopied(false), 2000);
+                                }}
+                                className="text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1"
+                              >
+                                <FaCopy className="w-3 h-3" />
+                                {checkoutVpaCopied ? "Copied" : "Copy"}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <input
+                            type="text"
+                            value={upiIdInput}
+                            onChange={(e) => setUpiIdInput(e.target.value)}
+                            placeholder="Enter your UPI ID (e.g. yourname@upi)"
+                            className="w-full text-sm px-3.5 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white font-mono"
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Credit / Debit Card Option */}
+                  <div
+                    onClick={() => setSelectedMethod("card")}
+                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
+                      selectedMethod === "card"
+                        ? "border-blue-600 bg-blue-50/50 shadow-sm"
+                        : "border-gray-200 hover:border-gray-300 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="paymentMethodRadio"
+                        checked={selectedMethod === "card"}
+                        onChange={() => setSelectedMethod("card")}
+                        className="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      />
+                      <FaCreditCard className="w-5 h-5 text-blue-600" />
+                      <span className="font-semibold text-gray-900">
+                        Credit / Debit Card
+                      </span>
+                    </div>
+
+                    {selectedMethod === "card" && (
+                      <div className="mt-3 pl-7 space-y-2.5">
+                        <input
+                          type="text"
+                          value={cardForm.cardNumber}
+                          onChange={(e) =>
+                            setCardForm({ ...cardForm, cardNumber: e.target.value.slice(0, 19) })
+                          }
+                          placeholder="Card Number (•••• •••• •••• 4242)"
+                          className="w-full text-sm px-3.5 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white font-mono"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={cardForm.expiry}
+                            onChange={(e) =>
+                              setCardForm({ ...cardForm, expiry: e.target.value.slice(0, 5) })
+                            }
+                            placeholder="MM/YY"
+                            className="text-sm px-3.5 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white font-mono"
+                          />
+                          <input
+                            type="password"
+                            value={cardForm.cvv}
+                            onChange={(e) =>
+                              setCardForm({ ...cardForm, cvv: e.target.value.slice(0, 4) })
+                            }
+                            placeholder="CVV"
+                            className="text-sm px-3.5 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white font-mono"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={cardForm.cardholderName}
+                          onChange={(e) =>
+                            setCardForm({ ...cardForm, cardholderName: e.target.value })
+                          }
+                          placeholder="Cardholder Name"
+                          className="w-full text-sm px-3.5 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Cash on Delivery Option */}
+                  <div
+                    onClick={() => setSelectedMethod("cod")}
+                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
+                      selectedMethod === "cod"
+                        ? "border-blue-600 bg-blue-50/50 shadow-sm"
+                        : "border-gray-200 hover:border-gray-300 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="paymentMethodRadio"
+                        checked={selectedMethod === "cod"}
+                        onChange={() => setSelectedMethod("cod")}
+                        className="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      />
+                      <FaMoneyBillWave className="w-5 h-5 text-green-600" />
+                      <span className="font-semibold text-gray-900">
+                        Cash on Delivery
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons: Back + Place Order */}
+                  <div className="pt-4 flex items-center gap-3">
+                    <button
+                      onClick={() => navigate("/cart")}
+                      type="button"
+                      className="flex items-center justify-center gap-2 px-5 py-3 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors font-medium text-sm"
+                    >
+                      <FaArrowLeft className="w-3.5 h-3.5" />
+                      <span>Back</span>
+                    </button>
+
+                    <button
+                      onClick={handleConfirmOrder}
+                      disabled={processingPayment}
+                      type="button"
+                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-75 cursor-pointer text-base"
+                    >
+                      {processingPayment ? (
+                        <>
+                          <FaSpinner className="w-5 h-5 animate-spin" />
+                          <span>Processing...</span>
+                        </>
+                      ) : (
+                        <span>Place Order</span>
+                      )}
+                    </button>
+                  </div>
                 </div>
               )}
 

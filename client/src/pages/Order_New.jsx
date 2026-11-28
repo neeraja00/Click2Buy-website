@@ -479,10 +479,10 @@ const Order = () => {
                                   key={index}
                                   className="w-8 h-8 bg-gray-100 rounded-full border-2 border-white overflow-hidden"
                                 >
-                                  {item.image && (
+                                  {(item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image) && (
                                     <img
-                                      src={item.image}
-                                      alt={item.name}
+                                      src={item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image}
+                                      alt={item.productName || item.name || item.productId?.name || "Product"}
                                       className="w-full h-full object-cover"
                                     />
                                   )}
@@ -502,7 +502,7 @@ const Order = () => {
                                 {order.items.length !== 1 ? "s" : ""}
                               </div>
                               <div className="text-sm text-gray-500 truncate max-w-xs">
-                                {order.items[0]?.name}
+                                {order.items[0]?.productName || order.items[0]?.name || order.items[0]?.productId?.name || "Product"}
                                 {order.items.length > 1 &&
                                   `, +${order.items.length - 1} more`}
                               </div>
@@ -648,16 +648,16 @@ const Order = () => {
                           className="flex items-center justify-between text-sm py-1 border-b border-gray-200 last:border-b-0"
                         >
                           <div className="flex items-center flex-1 min-w-0">
-                            {item.image && (
+                            {(item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image) && (
                               <img
-                                src={item.image}
-                                alt={item.name}
+                                src={item.productImage || item.image || item.productId?.images?.[0] || item.productId?.image}
+                                alt={item.productName || item.name || item.productId?.name || "Product"}
                                 className="w-8 h-8 object-cover rounded mr-2 flex-shrink-0"
                               />
                             )}
                             <div className="flex flex-col flex-1 min-w-0">
                               <span className="text-gray-700 truncate">
-                                {item.name}
+                                {item.productName || item.name || item.productId?.name || "Product"}
                               </span>
                               {isInCart && (
                                 <span className="text-xs text-blue-600">

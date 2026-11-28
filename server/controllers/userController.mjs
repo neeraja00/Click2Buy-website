@@ -755,10 +755,6 @@ const updateCart = async (req, res) => {
       return res.json({ success: false, message: "User not found" });
     }
 
-    if (!user.userCart) {
-      user.userCart = {};
-    }
-
     const cartKey = size ? `${productId}_${size}` : productId;
 
     if (quantity <= 0) {
@@ -767,7 +763,6 @@ const updateCart = async (req, res) => {
       user.userCart[cartKey] = quantity;
     }
 
-    user.markModified("userCart");
     await user.save();
 
     res.json({
@@ -810,7 +805,6 @@ const clearCart = async (req, res) => {
     }
 
     user.userCart = {};
-    user.markModified("userCart");
     await user.save();
 
     res.json({

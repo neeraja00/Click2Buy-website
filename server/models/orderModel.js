@@ -13,20 +13,33 @@ const orderSchema = new mongoose.Schema({
         ref: "product",
         required: true,
       },
+      productName: {
+        type: String,
+      },
       name: {
         type: String,
-        required: true,
+      },
+      productImage: {
+        type: String,
+      },
+      image: {
+        type: String,
       },
       price: {
         type: Number,
-        required: true,
+        default: 0,
       },
       quantity: {
         type: Number,
-        required: true,
         default: 1,
       },
-      image: {
+      subtotal: {
+        type: Number,
+      },
+      size: {
+        type: String,
+      },
+      color: {
         type: String,
       },
     },
@@ -80,13 +93,20 @@ const orderSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ["cod", "card", "paypal", "upi"],
+    enum: ["cod", "card", "paypal", "upi", "stripe", "razorpay"],
     default: "cod",
   },
   paymentStatus: {
     type: String,
     enum: ["pending", "paid", "failed", "refunded"],
     default: "pending",
+  },
+  paymentDetails: {
+    transactionId: { type: String, default: "" },
+    paymentGateway: { type: String, default: "" },
+    paidAt: { type: Date },
+    receiptUrl: { type: String, default: "" },
+    rawResponse: { type: Object, default: {} },
   },
   date: {
     type: Date,
@@ -100,6 +120,25 @@ const orderSchema = new mongoose.Schema({
 
 orderSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
+  if (this.items && Array.isArray(this.items)) {
+    this.items.forEach((item) => {
+      if (!item.productName && item.name) {
+        item.productName = item.name;
+      }
+      if (!item.name && item.productName) {
+        item.name = item.productName;
+      }
+      if (!item.productImage && item.image) {
+        item.productImage = item.image;
+      }
+      if (!item.image && item.productImage) {
+        item.image = item.productImage;
+      }
+      if (typeof item.subtotal !== "number" || isNaN(item.subtotal) || item.subtotal === 0) {
+        item.subtotal = (Number(item.price) || 0) * (Number(item.quantity) || 1);
+      }
+    });
+  }
   next();
 });
 

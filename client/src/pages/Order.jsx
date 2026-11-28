@@ -38,58 +38,81 @@ const OrderCard = ({ order, index, formatDate, getStatusColor, setCancelModal })
     {/* Order Items */}
     <div className="p-6">
       <div className="space-y-4">
-        {order.items?.map((item, itemIndex) => (
-          <div
-            key={itemIndex}
-            className="flex gap-4 pb-4 border-b border-gray-100 last:border-0"
-          >
-            {/* Product Image */}
-            <div className="w-20 h-20 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
-              <img
-                src={
-                  item.productId?.images?.[0] ||
-                  item.image ||
-                  "/placeholder.png"
-                }
-                alt={item.productId?.name || item.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
+        {order.items?.map((item, itemIndex) => {
+          const productName =
+            item.productName ||
+            item.name ||
+            item.productId?.name ||
+            "Product";
 
-            {/* Product Details */}
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 mb-1">
-                {item.productId?.name || item.name}
-              </h3>
-              <div className="flex gap-4 text-sm text-gray-600 mb-2">
-                {item.size && <span>Size: {item.size}</span>}
-                {item.color && <span>Color: {item.color}</span>}
-              </div>
-              <p className="text-sm font-semibold text-gray-900">
-                <PriceFormat
-                  amount={
-                    (item.productId?.price || item.price || 0) *
-                    (item.quantity || 1)
-                  }
+          const productImage =
+            item.productImage ||
+            item.image ||
+            item.productId?.images?.[0] ||
+            item.productId?.image ||
+            "/placeholder.png";
+
+          const price = Number(
+            item.price !== undefined && item.price !== null
+              ? item.price
+              : item.productId?.price !== undefined && item.productId?.price !== null
+              ? item.productId.price
+              : 0
+          );
+
+          const quantity = Number(item.quantity || 1);
+          const subtotal = Number(
+            item.subtotal !== undefined && item.subtotal !== null
+              ? item.subtotal
+              : price * quantity
+          );
+
+          return (
+            <div
+              key={itemIndex}
+              className="flex gap-4 pb-4 border-b border-gray-100 last:border-0"
+            >
+              {/* Product Image */}
+              <div className="w-20 h-20 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
+                <img
+                  src={productImage}
+                  alt={productName}
+                  className="w-full h-full object-cover"
                 />
-              </p>
-            </div>
+              </div>
 
-            {/* Status and Date */}
-            <div className="text-right">
-              <span
-                className={`inline-block px-3 py-1 rounded-full text-sm font-medium mb-2 ${getStatusColor(
-                  order.status
-                )}`}
-              >
-                {order.status || "In Transit"}
-              </span>
-              <p className="text-sm text-gray-600">
-                {formatDate(order.date || order.createdAt)}
-              </p>
+              {/* Product Details */}
+              <div className="flex-1">
+                <h3 className="font-semibold text-gray-900 mb-1">
+                  {productName}
+                </h3>
+                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 mb-2">
+                  <span>Price: <PriceFormat amount={price} /></span>
+                  <span>Qty: {quantity}</span>
+                  {item.size && <span>Size: {item.size}</span>}
+                  {item.color && <span>Color: {item.color}</span>}
+                </div>
+                <p className="text-sm font-semibold text-gray-900">
+                  Subtotal: <PriceFormat amount={subtotal} />
+                </p>
+              </div>
+
+              {/* Status and Date */}
+              <div className="text-right">
+                <span
+                  className={`inline-block px-3 py-1 rounded-full text-sm font-medium mb-2 ${getStatusColor(
+                    order.status
+                  )}`}
+                >
+                  {order.status || "In Transit"}
+                </span>
+                <p className="text-sm text-gray-600">
+                  {formatDate(order.date || order.createdAt)}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Order Footer */}

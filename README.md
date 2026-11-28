@@ -1,213 +1,351 @@
-# 🛒 Click2Buy — Full-Stack E-Commerce Platform
+# 🛒 Orebi Shopping - Full Stack E-commerce Platform
 
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
-[![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Redux%20Toolkit-61DAFB?logo=react&logoColor=black)](./client)
-[![Node.js](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-339933?logo=node.js&logoColor=white)](./server)
-[![Database](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?logo=mongodb&logoColor=white)](./server)
-[![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC?logo=tailwind-css&logoColor=white)](./client)
-[![Testing](https://img.shields.io/badge/QA%20Tests-Vitest%20%7C%20Playwright%20%7C%20RTL-brightgreen)](./QA_AUTOMATION.md)
+A complete, production-ready e-commerce solution built with modern technologies including React.js, Node.js, Express, MongoDB, Redux Toolkit, and Tailwind CSS.
 
-**Click2Buy** is a modern, responsive, full-stack e-commerce web application featuring a customer storefront, a dedicated admin management dashboard, secure REST APIs, and an automated multi-tier testing suite.
+![Orebi Shopping Platform](./public/thumbnail.png)
 
----
+## 🌟 Features
 
-## 🌟 Key Features
+### Customer Features
 
-### 🛍️ Customer Storefront (`/client`)
-- **Product Catalog & Filtering**: Browse products by category, brand, and price range with instant search debouncing.
-- **Dynamic Shopping Cart**: Real-time quantity adjustments, price calculations, and persistent cart state.
-- **Wishlist System**: Save favorite items with one-click toggling.
-- **User Authentication**: Secure sign-up, sign-in, profile management, and JWT-authenticated sessions.
-- **Order Management**: Multi-step checkout with order history tracking and status indicators.
-- **Responsive UI/UX**: Optimized layout across mobile, tablet, and desktop viewports.
+- **Product Catalog**: Browse products with advanced filtering and search
+- **Shopping Cart**: Add/remove items with real-time updates
+- **User Authentication**: Secure login/register system
+- **Order Management**: Place orders, track order history
+- **Payment Integration**: Secure Stripe payment processing
+- **Responsive Design**: Works perfectly on all devices
+- **FAQ Section**: Comprehensive help section
+- **Blog Page**: Coming soon functionality
 
-### 🛡️ Admin Portal (`/admin`)
-- **Analytics Dashboard**: Real-time insights into total sales, order volume, and customer registrations.
-- **Product Management**: Full CRUD capabilities (create, update, delete products with image upload support).
-- **Order Tracking & Fulfillment**: Manage order statuses (`Pending`, `Processing`, `Shipped`, `Delivered`).
-- **Brand & Category Controls**: Organize products and inventory tags.
-- **Customer Account Management**: View registered user profiles and role permissions.
+### Admin Features
 
-### ⚡ Backend REST API (`/server`)
-- **JWT & Password Security**: Stateless authentication with bcrypt password hashing and role-based middleware.
-- **Modular Architecture**: Controller-service-route pattern powered by Express.js and Mongoose ODM.
-- **Comprehensive Testing Suite**: In-memory MongoDB testing with Supertest and Vitest.
+- **Dashboard Analytics**: Sales metrics and business insights
+- **Product Management**: Add, edit, delete products with image upload
+- **Order Management**: View and manage customer orders
+- **User Management**: Manage customer accounts
+- **Brand & Category Management**: Organize products efficiently
+- **Contact Management**: Handle customer inquiries
+- **Inventory Tracking**: Real-time stock management
+- **Refresh Functionality**: One-click data refresh across all pages
 
----
+### Technical Features
 
-## 🏗️ Architecture & Technology Stack
+- **Database Migration**: Complete export/import system for MongoDB
+- **Environment Configuration**: Separate development/production configs
+- **CORS Policy**: Production-ready cross-origin resource sharing
+- **Order Count Badges**: Real-time order notifications
+- **Custom Skeleton Loading**: Smooth loading experiences
+- **React Icons**: Modern icon system
+- **Redux State Management**: Centralized state management
+- **QA Automation & Testing**: Vitest, React Testing Library, Supertest, In-memory MongoDB, and Playwright E2E suites
 
-```
-                              ┌──────────────────────────────────┐
-                              │       End-to-End Testing         │
-                              │  (Playwright: Chromium, Firefox) │
-                              └────────────────┬─────────────────┘
-                                               │
-               ┌───────────────────────────────┴───────────────────────────────┐
-               ▼                                                               ▼
-  ┌─────────────────────────────┐                                 ┌─────────────────────────────┐
-  │     Customer Storefront     │                                 │     Admin Management Panel  │
-  │  React 18 + Redux Toolkit   │                                 │  React 18 + Redux Toolkit   │
-  │    Tailwind CSS + Lucide    │                                 │     Tailwind CSS + Charts   │
-  └──────────────┬──────────────┘                                 └──────────────┬──────────────┘
-                 │                                                               │
-                 └──────────────────────────────┬────────────────────────────────┘
-                                                │ REST API (JSON / JWT)
-                                                ▼
-                                 ┌─────────────────────────────┐
-                                 │    Express.js Backend API   │
-                                 │  Node.js + MongoDB Mongoose │
-                                 └──────────────┬──────────────┘
-                                                │
-                                                ▼
-                                 ┌─────────────────────────────┐
-                                 │       MongoDB Database      │
-                                 │  (Atlas Cloud / In-Memory)  │
-                                 └─────────────────────────────┘
-```
+## 🏗️ Architecture
 
----
-
-## 📁 Repository Structure
+This is a full-stack application with modular client, admin, server, and test suites:
 
 ```
-Click2Buy-website/
-├── client/                     # Customer Storefront (React 18, Vite, Tailwind CSS)
-│   ├── src/
-│   │   ├── components/         # Reusable UI components
-│   │   ├── pages/              # Storefront views (Shop, Cart, Checkout, Profile)
-│   │   ├── redux/              # Redux Toolkit state slices
-│   │   └── tests/              # Component and Redux test suites
-│   └── package.json
-│
-├── admin/                      # Admin Management Portal (React 18, Vite)
-│   ├── src/
-│   │   ├── components/         # Admin UI components and charts
-│   │   ├── pages/              # Admin pages (Dashboard, Products, Orders)
-│   │   └── tests/              # Admin auth and component tests
-│   └── package.json
-│
-├── server/                     # Backend REST API (Node.js, Express, Mongoose)
-│   ├── config/                 # Database & service configurations
-│   ├── controllers/            # Request handlers (auth, products, orders, categories)
-│   ├── middleware/             # Auth guards & file upload middleware
-│   ├── models/                 # Mongoose schemas
-│   ├── routes/                 # Express route definitions
-│   ├── tests/                  # Integration & API test suites (Supertest, Vitest)
-│   └── package.json
-│
-├── e2e/                        # End-to-End Browser Automation (Playwright)
-│   ├── tests/                  # Cross-browser user journey tests
-│   └── playwright.config.js
-│
-├── QA_AUTOMATION.md            # Detailed QA Testing Guide
-├── TEST_PLAN_STRATEGY.md       # Master Test Plan & QA Strategy
-├── TEST_CASES_SPECIFICATION.md # Comprehensive Test Cases Specification
-├── DEFECT_LOG_REPORT.md        # Defect Tracking & Root Cause Analysis Log
-├── REQUIREMENTS_TRACEABILITY_MATRIX.md # Requirements Traceability Matrix
-└── README.md                   # Project Documentation
+📁 Project Structure
+├── 📁 client/          # React.js Frontend (Customer Storefront)
+├── 📁 admin/           # React.js Admin Panel
+├── 📁 server/          # Node.js Backend API
+├── 📁 e2e/             # Playwright End-to-End Browser Automation
+├── 📄 QA_AUTOMATION.md # Detailed QA Automation & Testing Guide
+└── 📄 README.md        # This file
 ```
 
----
-
-## 🚀 Getting Started (Local Development)
+## 🚀 Quick Start Guide
 
 ### Prerequisites
-- **Node.js**: v18.x or higher
-- **npm**: v9.x or higher
-- **MongoDB**: Local MongoDB instance or MongoDB Atlas cluster
 
-### 1. Installation
-Clone the repository and install dependencies for all modules:
+Before you begin, ensure you have the following installed:
+
+- **Node.js** (v18 or higher) - [Download here](https://nodejs.org/)
+- **MongoDB** account - [Sign up at MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+- **Cloudinary** account - [Sign up here](https://cloudinary.com/)
+- **Stripe** account - [Sign up here](https://stripe.com/)
+
+### 1. Project Setup
+
+After purchasing and downloading the code:
 
 ```bash
-git clone https://github.com/neeraja00/Click2Buy-website.git
-cd Click2Buy-website/project
+# Extract the downloaded ZIP file
+# Navigate to the project directory
+cd orebishopping-vitejs
 
-# Install root dependencies
+# Install dependencies for all components
+# For Server
+cd server
 npm install
 
-# Install server, client, admin, and e2e dependencies
-npm --prefix server install
-npm --prefix client install
-npm --prefix admin install
-npm --prefix e2e install
+# For Client
+cd ../client
+npm install
+
+# For Admin
+cd ../admin
+npm install
 ```
 
-### 2. Environment Variables Configuration
+### 2. Environment Variables Setup
 
-Create a `.env` file in `project/server/`:
+You'll need to create environment files for each component. **These are not included for security reasons.**
+
+#### 🔧 Server Environment Variables
+
+Create `server/.env` file:
+
 ```env
+# Database Configuration
+MONGODB_URI=your_mongodb_connection_string
+
+# JWT Configuration
+JWT_SECRET=your_super_secret_jwt_key_here
+JWT_REFRESH_SECRET=your_refresh_token_secret
+JWT_EXPIRES_IN=7d
+JWT_REFRESH_EXPIRES_IN=30d
+
+# Session Configuration
+SESSION_SECRET=your_session_secret_key
+
+# Cloudinary Configuration (for image uploads)
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+
+# Email Configuration (for notifications)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_app_password
+EMAIL_FROM=your_email@gmail.com
+
+# Payment Configuration
+STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
+PAYPAL_CLIENT_ID=your_paypal_client_id
+PAYPAL_CLIENT_SECRET=your_paypal_client_secret
+
+# URLs
+CLIENT_URL=http://localhost:5173
+ADMIN_URL=http://localhost:5174
 PORT=8000
-MONGODB_URI=mongodb://localhost:27017/click2buy
-JWT_SECRET=your_secret_jwt_key_here
-NODE_ENV=development
 ```
 
-Create a `.env` file in `project/client/`:
+#### 🎨 Client Environment Variables
+
+Create `client/.env` file:
+
 ```env
-VITE_BACKEND_URL=http://localhost:8000
+VITE_SERVER_URL=http://localhost:8000
+VITE_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
+VITE_PAYPAL_CLIENT_ID=your_paypal_client_id
 ```
 
-Create a `.env` file in `project/admin/`:
+#### 👨‍💼 Admin Environment Variables
+
+Create `admin/.env` file:
+
 ```env
-VITE_BACKEND_URL=http://localhost:8000
+VITE_SERVER_URL=http://localhost:8000
 ```
 
-### 3. Running the Applications
+### 3. Getting Your Credentials
 
-Open separate terminals or run concurrently:
+#### MongoDB Atlas Setup
+
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Create a free account
+3. Create a new cluster
+4. Go to Database Access → Add Database User
+5. Go to Network Access → Add IP Address (0.0.0.0/0 for development)
+6. Go to Database → Connect → Connect your application
+7. Copy the connection string and replace `<password>` with your database user password
+
+#### Cloudinary Setup
+
+1. Sign up at [Cloudinary](https://cloudinary.com/)
+2. Go to Dashboard
+3. Copy your Cloud Name, API Key, and API Secret
+
+#### Stripe Setup
+
+1. Create account at [Stripe](https://stripe.com/)
+2. Go to Developers → API Keys
+3. Copy your Publishable Key and Secret Key
+4. For webhooks: Go to Developers → Webhooks → Add endpoint
+5. Add endpoint URL: `http://localhost:8000/webhook/stripe`
+6. Select events: `payment_intent.succeeded`, `payment_intent.payment_failed`
+
+#### Email Setup (Gmail)
+
+1. Enable 2-factor authentication on your Gmail account
+2. Go to Google Account Settings → Security → App Passwords
+3. Generate an app password for "Mail"
+4. Use this app password in EMAIL_PASS
+
+### 4. Database Setup
+
+Initialize your database with sample data:
 
 ```bash
-# Start Backend API (Port 8000)
-npm --prefix server run dev
+cd server
 
-# Start Customer Storefront (Port 5173)
-npm --prefix client run dev
+# Create admin user (optional)
+npm run create-admin
 
-# Start Admin Dashboard (Port 5174)
-npm --prefix admin run dev
+# Seed database with sample data (optional)
+npm run seed
 ```
 
----
+### 5. Running the Application
 
-## 🧪 Testing & Quality Assurance
-
-Click2Buy includes automated test coverage across all layers of the application:
+Start all three components in different terminals:
 
 ```bash
-# Run all Unit, Component, and API tests across Server, Client, and Admin
-npm run test:all
+# Terminal 1 - Start Backend Server
+cd server
+npm run dev
+# Server runs on http://localhost:8000
 
-# Run Backend API Integration Tests (Vitest + Supertest)
-npm run test:server
+# Terminal 2 - Start Client (Customer Frontend)
+cd client
+npm run dev
+# Client runs on http://localhost:5173
 
-# Run Client Frontend Tests (Vitest + React Testing Library)
-npm run test:client
-
-# Run Admin Panel Tests (Vitest + React Testing Library)
-npm run test:admin
-
-# Run Playwright End-to-End Browser Tests
-npm run test:e2e
+# Terminal 3 - Start Admin Panel
+cd admin
+npm run dev
+# Admin runs on http://localhost:5174
 ```
 
+### 6. Access the Application
+
+- **Customer Website**: http://localhost:5173
+- **Admin Panel**: http://localhost:5174
+- **API Server**: http://localhost:8000
+
+## 📚 Additional Setup Guides
+
+### Production Deployment
+
+For production deployment, update your environment variables:
+
+```env
+# Production URLs
+CLIENT_URL=https://yourdomain.com
+ADMIN_URL=https://admin.yourdomain.com
+MONGODB_URI=your_production_mongodb_uri
+STRIPE_SECRET_KEY=sk_live_your_live_stripe_key
+```
+
+### Email Configuration Alternatives
+
+If you don't want to use Gmail, you can use:
+
+- **SendGrid**: [sendgrid.com](https://sendgrid.com/)
+- **Mailgun**: [mailgun.com](https://www.mailgun.com/)
+- **Amazon SES**: [aws.amazon.com/ses](https://aws.amazon.com/ses/)
+
+### Payment Alternatives
+
+Besides Stripe, you can also configure:
+
+- **PayPal**: Already integrated, just add your credentials
+- **Razorpay**: Popular in India - [razorpay.com](https://razorpay.com/)
+- **Square**: [squareup.com](https://squareup.com/)
+
+## 🛠️ Development Scripts
+
+### Server Scripts
+
+- `npm run dev` - Start development server with nodemon
+- `npm run start` - Start production server
+- `npm run seed` - Seed database with sample data
+- `npm run create-admin` - Create admin user
+- `npm run test` - Run Vitest backend API tests
+
+### Client/Admin Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+- `npm run test` - Run Vitest component & store tests
+
+### 🧪 QA Automation Scripts (From Project Root)
+
+- `npm run test:all` - Run full QA test suite across server, client, and admin
+- `npm run test:server` - Run backend API integration tests
+- `npm run test:client` - Run client frontend component and Redux tests
+- `npm run test:admin` - Run admin panel component and auth tests
+- `npm run test:e2e` - Run Playwright End-to-End browser tests
+
+For the full test guide, see [QA_AUTOMATION.md](./QA_AUTOMATION.md).
+
+## 📖 API Documentation
+
+Once the server is running, visit: http://localhost:8000/api-docs
+
+## 🎯 Key Technologies Used
+
+- **Frontend**: React.js, Vite, Tailwind CSS, Redux Toolkit
+- **Backend**: Node.js, Express.js, MongoDB, Mongoose
+- **Authentication**: JWT tokens
+- **File Upload**: Cloudinary
+- **Payments**: Stripe, PayPal
+- **Email**: Nodemailer
+- **State Management**: Redux Toolkit
+- **Styling**: Tailwind CSS
+- **Icons**: React Icons
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+1. **CORS Errors**: Make sure your CLIENT_URL and ADMIN_URL match your running ports
+2. **Database Connection**: Verify your MONGODB_URI and network access settings
+3. **Image Upload Issues**: Check your Cloudinary credentials
+4. **Payment Issues**: Ensure Stripe keys are correct and webhook is configured
+
+### Getting Help
+
+If you encounter any issues:
+
+1. Check the console logs for error messages
+2. Verify all environment variables are set correctly
+3. Ensure all dependencies are installed
+4. Check that all required services (MongoDB, Cloudinary, Stripe) are properly configured
+
+## 🎉 What You Get
+
+After purchase, you'll receive:
+
+- ✅ Complete source code for all three applications
+- ✅ This comprehensive setup guide
+- ✅ Database seed scripts with sample data
+- ✅ Production-ready configuration
+- ✅ API documentation
+- ✅ Admin panel with full management features
+- ✅ Customer-facing e-commerce website
+- ✅ Payment integration (Stripe + PayPal)
+- ✅ Email notification system
+- ✅ Image upload functionality
+- ✅ Responsive design for all devices
+
+## 🌟 Perfect For
+
+- **Entrepreneurs** starting an e-commerce business
+- **Developers** learning full-stack development
+- **Students** working on projects
+- **Agencies** needing a quick e-commerce solution
+- **Freelancers** delivering client projects
+
+## 💰 Purchase
+
+Get the complete source code at: **[Your BuyMeACoffee Link]**
+
 ---
 
-## 🌐 Deployment Guide
+**Built with ❤️ by [Your Name]**
 
-### Deploying Backend (Render)
-1. Link your GitHub repository on **[Render](https://render.com/)**.
-2. Set **Root Directory** to `server`.
-3. Set **Build Command** to `npm install` and **Start Command** to `npm start`.
-4. Set Environment Variables: `MONGODB_URI`, `JWT_SECRET`, `NODE_ENV=production`.
-
-### Deploying Frontend & Admin (Vercel)
-1. Import your GitHub repository on **[Vercel](https://vercel.com/)**.
-2. For the **Storefront**: Set Root Directory to `client` and add environment variable `VITE_BACKEND_URL` pointing to your live backend.
-3. For the **Admin Portal**: Create a second project on Vercel, set Root Directory to `admin`, and add `VITE_BACKEND_URL`.
-
----
-
-## 📄 License
-This project is licensed under the **ISC License**.
+_Need custom modifications or have questions? Contact me at [noor.jsdivs@gmail.com]_

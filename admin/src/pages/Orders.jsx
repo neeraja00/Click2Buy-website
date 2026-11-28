@@ -465,9 +465,19 @@ const Orders = () => {
                       {new Date(order.date).toLocaleDateString()}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
-                      {order.items.length} items
+                  <td className="px-6 py-4">
+                    <div className="text-sm font-medium text-gray-900">
+                      {order.items.length} item{order.items.length !== 1 ? "s" : ""}
+                    </div>
+                    <div
+                      className="text-xs text-gray-500 max-w-xs truncate"
+                      title={order.items
+                        .map((i) => i.productName || i.name || i.productId?.name || "Product")
+                        .join(", ")}
+                    >
+                      {order.items
+                        .map((i) => i.productName || i.name || i.productId?.name || "Product")
+                        .join(", ")}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -614,8 +624,13 @@ const Orders = () => {
                 </div>
                 <div>
                   <div className="text-xs text-gray-500 mb-1">Items</div>
-                  <div className="text-sm text-gray-900">
-                    {order.items.length} items
+                  <div className="text-sm font-medium text-gray-900">
+                    {order.items.length} item{order.items.length !== 1 ? "s" : ""}
+                  </div>
+                  <div className="text-xs text-gray-500 truncate max-w-[180px]">
+                    {order.items
+                      .map((i) => i.productName || i.name || i.productId?.name || "Product")
+                      .join(", ")}
                   </div>
                 </div>
               </div>

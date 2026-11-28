@@ -1,6 +1,7 @@
 import userModel from "../models/userModel.js";
 import productModel from "../models/productModel.js";
 import orderModel from "../models/orderModel.js";
+import { formatOrderForResponse } from "./orderController.mjs";
 
 // Get dashboard statistics
 const getDashboardStats = async (req, res) => {
@@ -30,11 +31,14 @@ const getDashboardStats = async (req, res) => {
       revenueResult.length > 0 ? revenueResult[0].totalRevenue : 0;
 
     // Get recent orders (last 5)
-    const recentOrders = await orderModel
+    const recentOrdersRaw = await orderModel
       .find({})
       .populate("userId", "name email")
+      .populate("items.productId", "name images price category image")
       .sort({ date: -1 })
       .limit(5);
+
+    const recentOrders = recentOrdersRaw.map(formatOrderForResponse);
 
     // Get top products (you can enhance this with actual sales data)
     const topProducts = await productModel

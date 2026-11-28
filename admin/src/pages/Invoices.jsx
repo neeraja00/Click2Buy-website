@@ -191,17 +191,24 @@ const Invoices = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
-                                    {selectedInvoice.items.map((item, index) => (
-                                        <tr key={index}>
-                                            <td className="py-4">
-                                                <p className="font-bold text-gray-800">{item.name}</p>
-                                                <p className="text-sm text-gray-500">Size: {item.size || 'N/A'}</p>
-                                            </td>
-                                            <td className="py-4 text-right text-gray-600">x{item.quantity}</td>
-                                            <td className="py-4 text-right text-gray-600">{formatCurrency(item.price)}</td>
-                                            <td className="py-4 text-right font-medium text-gray-900">{formatCurrency(item.price * item.quantity)}</td>
-                                        </tr>
-                                    ))}
+                                    {selectedInvoice.items.map((item, index) => {
+                                        const productName = item.productName || item.name || item.productId?.name || "Product";
+                                        const price = Number(item.price !== undefined ? item.price : item.productId?.price || 0);
+                                        const quantity = Number(item.quantity || 1);
+                                        const subtotal = Number(item.subtotal !== undefined ? item.subtotal : price * quantity);
+
+                                        return (
+                                            <tr key={index}>
+                                                <td className="py-4">
+                                                    <p className="font-bold text-gray-800">{productName}</p>
+                                                    <p className="text-sm text-gray-500">Size: {item.size || 'N/A'}</p>
+                                                </td>
+                                                <td className="py-4 text-right text-gray-600">x{quantity}</td>
+                                                <td className="py-4 text-right text-gray-600">{formatCurrency(price)}</td>
+                                                <td className="py-4 text-right font-medium text-gray-900">{formatCurrency(subtotal)}</td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
 

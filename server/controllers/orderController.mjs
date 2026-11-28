@@ -2,6 +2,60 @@ import orderModel from "../models/orderModel.js";
 import userModel from "../models/userModel.js";
 import productModel from "../models/productModel.js";
 
+// Helper function to format order and ensure all item details are populated
+export const formatOrderForResponse = (orderDoc) => {
+  if (!orderDoc) return orderDoc;
+  const order = orderDoc.toObject ? orderDoc.toObject() : { ...orderDoc };
+  if (order.items && Array.isArray(order.items)) {
+    order.items = order.items.map((item) => {
+      const prod =
+        item.productId && typeof item.productId === "object"
+          ? item.productId
+          : null;
+
+      const productName =
+        item.productName ||
+        item.name ||
+        prod?.name ||
+        "Product";
+
+      const productImage =
+        item.productImage ||
+        item.image ||
+        prod?.images?.[0] ||
+        prod?.image ||
+        "";
+
+      const price = Number(
+        item.price !== undefined && item.price !== null
+          ? item.price
+          : prod?.price !== undefined && prod?.price !== null
+          ? prod.price
+          : 0
+      );
+
+      const quantity = Number(item.quantity || 1);
+      const subtotal = Number(
+        item.subtotal && item.subtotal > 0
+          ? item.subtotal
+          : price * quantity
+      );
+
+      return {
+        ...item,
+        productName,
+        name: productName,
+        productImage,
+        image: productImage,
+        price,
+        quantity,
+        subtotal,
+      };
+    });
+  }
+  return order;
+};
+
 // Create a new order
 const createOrder = async (req, res) => {
   try {
@@ -31,10 +85,6 @@ const createOrder = async (req, res) => {
     // Validate required fields
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.json({ success: false, message: "Order items are required" });
-    }
-
-    if (!amount) {
-      return res.json({ success: false, message: "Order amount is required" });
     }
 
     if (!address) {
@@ -134,17 +184,73 @@ const createOrder = async (req, res) => {
       });
     }
 
+    // Fetch and resolve product details for each item to store complete details
+    const resolvedItems = await Promise.all(
+      items.map(async (item) => {
+        const productId = item.productId || item._id;
+        let product = null;
+        if (productId) {
+          try {
+            product = await productModel.findById(productId);
+          } catch (err) {
+            console.error("Product lookup error for", productId, err);
+          }
+        }
+
+        const productName =
+          item.productName ||
+          item.name ||
+          item.title ||
+          product?.name ||
+          "Product";
+
+        const productImage =
+          item.productImage ||
+          item.image ||
+          item.images?.[0] ||
+          product?.images?.[0] ||
+          "";
+
+        const price = Number(
+          item.price !== undefined && item.price !== null
+            ? item.price
+            : product?.price !== undefined && product?.price !== null
+            ? product.price
+            : 0
+        );
+
+        const quantity = Number(item.quantity || 1);
+        const subtotal = Number(
+          item.subtotal !== undefined && item.subtotal !== null
+            ? item.subtotal
+            : price * quantity
+        );
+
+        return {
+          productId,
+          productName,
+          name: productName,
+          productImage,
+          image: productImage,
+          price,
+          quantity,
+          subtotal,
+          size: item.size || "",
+          color: item.color || "",
+        };
+      })
+    );
+
+    const calculatedAmount =
+      amount !== undefined && amount !== null
+        ? amount
+        : resolvedItems.reduce((sum, item) => sum + item.subtotal, 0);
+
     // Create new order with properly mapped fields
     const newOrder = new orderModel({
       userId,
-      items: items.map((item) => ({
-        productId: item._id || item.productId,
-        name: item.name || item.title,
-        price: item.price,
-        quantity: item.quantity,
-        image: item.images?.[0] || item.image,
-      })),
-      amount,
+      items: resolvedItems,
+      amount: calculatedAmount,
       address: {
         firstName: getAddressValue("firstName"),
         lastName: getAddressValue("lastName"),
@@ -171,7 +277,7 @@ const createOrder = async (req, res) => {
     res.json({
       success: true,
       message: "Order created successfully",
-      order: newOrder,
+      order: formatOrderForResponse(newOrder),
       orderId: newOrder._id,
     });
   } catch (error) {
@@ -189,13 +295,15 @@ const getAllOrders = async (req, res) => {
     const orders = await orderModel
       .find({})
       .populate("userId", "name email")
-      .populate("items.productId", "name image")
+      .populate("items.productId", "name images price category image")
       .sort({ date: -1 });
+
+    const formattedOrders = orders.map(formatOrderForResponse);
 
     res.json({
       success: true,
-      orders,
-      total: orders.length,
+      orders: formattedOrders,
+      total: formattedOrders.length,
       message: "Orders fetched successfully",
     });
   } catch (error) {
@@ -223,13 +331,15 @@ const getUserOrders = async (req, res) => {
 
     const orders = await orderModel
       .find({ userId: requestUserId })
-      .populate("items.productId", "name image price")
+      .populate("items.productId", "name images price category image")
       .sort({ date: -1 });
+
+    const formattedOrders = orders.map(formatOrderForResponse);
 
     res.json({
       success: true,
-      orders,
-      total: orders.length,
+      orders: formattedOrders,
+      total: formattedOrders.length,
       message: "User orders fetched successfully",
     });
   } catch (error) {
@@ -249,7 +359,7 @@ const getUserOrderById = async (req, res) => {
 
     const order = await orderModel
       .findOne({ _id: orderId, userId })
-      .populate("items.productId", "name image price");
+      .populate("items.productId", "name images price category image");
 
     if (!order) {
       return res.json({
@@ -258,9 +368,11 @@ const getUserOrderById = async (req, res) => {
       });
     }
 
+    const formattedOrder = formatOrderForResponse(order);
+
     res.json({
       success: true,
-      order,
+      order: formattedOrder,
       message: "Order fetched successfully",
     });
   } catch (error) {
@@ -359,8 +471,11 @@ const getOrderStats = async (req, res) => {
     const recentOrders = await orderModel
       .find({})
       .populate("userId", "name email")
+      .populate("items.productId", "name images price category image")
       .sort({ date: -1 })
       .limit(10);
+
+    const formattedRecentOrders = recentOrders.map(formatOrderForResponse);
 
     // Monthly orders (last 6 months)
     const sixMonthsAgo = new Date();
@@ -388,7 +503,7 @@ const getOrderStats = async (req, res) => {
         pendingOrders,
         deliveredOrders,
         totalRevenue,
-        recentOrders,
+        recentOrders: formattedRecentOrders,
         monthlyOrders,
       },
       message: "Order statistics fetched successfully",

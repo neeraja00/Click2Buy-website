@@ -1,21 +1,20 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import Container from "../components/Container";
-import ProductsSideNav from "../components/products/ProductsSideNav";
 import PaginationProductList from "../components/products/PaginationProductList";
 import { config } from "../../config";
 import { getData } from "../helpers";
 import {
   FaTshirt,
-  FaMobileAlt,
   FaCouch,
-  FaSprayCan,
   FaRunning,
+  FaBlender,
+  FaMobileAlt,
+  FaSprayCan,
   FaGamepad,
   FaShoppingBasket,
   FaBook,
   FaEllipsisH,
-  FaFilter,
+  FaShoppingCart,
 } from "react-icons/fa";
 
 const Shop = () => {
@@ -32,24 +31,43 @@ const Shop = () => {
   const [sortBy, setSortBy] = useState("newest");
   const [viewMode, setViewMode] = useState("grid"); // grid or list
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(12);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
   const [categories, setCategories] = useState([]);
 
-  const endpoint = `${config?.baseUrl}/api/products`;
+  // Fetch all products with _perPage=1000 so all categories are available
+  const endpoint = `${config?.baseUrl}/api/products?_page=1&_perPage=1000`;
 
-  // Helper to get icons based on category name
+  // Get icons matching the reference screenshot exactly
   const getCategoryIcon = (categoryName) => {
     const name = categoryName.toLowerCase();
-    if (name.includes("fashion") || name.includes("clothing") || name.includes("shirt")) return <FaTshirt />;
-    if (name.includes("electr") || name.includes("mobile") || name.includes("phone")) return <FaMobileAlt />;
-    if (name.includes("furnit") || name.includes("home") || name.includes("sofa")) return <FaCouch />;
-    if (name.includes("beauty") || name.includes("cosmetic")) return <FaSprayCan />;
-    if (name.includes("sport") || name.includes("fitness")) return <FaRunning />;
-    if (name.includes("toy") || name.includes("game")) return <FaGamepad />;
-    if (name.includes("grocer") || name.includes("food")) return <FaShoppingBasket />;
-    if (name.includes("book") || name.includes("education")) return <FaBook />;
-    return <FaEllipsisH />;
+    if (name.includes("fashion") || name.includes("clothing") || name.includes("shirt")) {
+      return <FaTshirt className="text-xl" />;
+    }
+    if (name.includes("furnit") || name.includes("sofa")) {
+      return <FaCouch className="text-xl" />;
+    }
+    if (name.includes("sport") || name.includes("fitness")) {
+      return <FaRunning className="text-xl" />;
+    }
+    if (name.includes("home") || name.includes("kitchen")) {
+      return <FaBlender className="text-xl" />;
+    }
+    if (name.includes("beauty") || name.includes("cosmetic")) {
+      return <FaSprayCan className="text-xl" />;
+    }
+    if (name.includes("electr") || name.includes("mobile") || name.includes("phone")) {
+      return <FaMobileAlt className="text-xl" />;
+    }
+    if (name.includes("toy") || name.includes("game")) {
+      return <FaGamepad className="text-xl" />;
+    }
+    if (name.includes("grocer") || name.includes("food")) {
+      return <FaShoppingBasket className="text-xl" />;
+    }
+    if (name.includes("book") || name.includes("education")) {
+      return <FaBook className="text-xl" />;
+    }
+    return <FaEllipsisH className="text-xl" />;
   };
 
   // Handle URL parameters for category filtering
@@ -140,94 +158,114 @@ const Shop = () => {
         break;
       case "newest":
       default:
-        // Keep original order (newest first from API)
         break;
     }
 
     setFilteredProducts(filtered);
-    setCurrentPage(1); // Reset to first page when filters change
+    setCurrentPage(1);
   }, [products, filters, sortBy]);
 
   const handleFilterChange = (newFilters) => {
     setFilters((prev) => ({ ...prev, ...newFilters }));
-    // Auto-close mobile filters when a filter is applied (optional UX enhancement)
-    if (window.innerWidth < 1024) {
-      setTimeout(() => setMobileFiltersOpen(false), 500);
-    }
-  };
-
-  const clearFilters = () => {
-    setFilters({
-      category: "",
-      brand: "",
-      priceRange: "",
-      search: "",
-    });
-    // Auto-close mobile filters when clearing (optional UX enhancement)
-    if (window.innerWidth < 1024) {
-      setTimeout(() => setMobileFiltersOpen(false), 500);
-    }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Container className="py-8 space-y-8">
+    <div className="min-h-screen bg-gray-50/70">
+      <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          
+          {/* Categories Sidebar - Exact Match to Reference Image */}
+          <aside className="w-full lg:w-32 flex-shrink-0 z-10 lg:sticky lg:top-16">
+            <div className="flex flex-col items-center w-full">
+              {/* Heading */}
+              <h2 className="text-base font-bold text-gray-900 tracking-tight mb-3 self-center">
+                Categories
+              </h2>
 
-        {/* Top Section: Heading & Category Navigation */}
-        <div className="flex flex-col items-center space-y-6">
-          <h1 className="text-4xl font-bold text-gray-800 tracking-tight">Categories</h1>
+              {/* All Products Button with Shopping Cart Icon */}
+              <button
+                onClick={() => handleFilterChange({ category: "" })}
+                className={`w-full h-11 mb-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 border ${
+                  !filters.category
+                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md shadow-blue-200"
+                    : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:border-gray-300"
+                }`}
+              >
+                <FaShoppingCart className="w-3.5 h-3.5" />
+                <span>All Products</span>
+              </button>
 
-          <button
-            onClick={() => handleFilterChange({ category: "" })}
-            className={`px-8 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${!filters.category
-              ? "bg-blue-600 text-white hover:bg-blue-700 ring-4 ring-blue-100"
-              : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:border-blue-300"
-              }`}
-          >
-            All Products
-          </button>
-
-          {/* Horizontal Category Cards */}
-          <div className="w-full flex justify-center">
-            <div className="flex gap-4 overflow-x-auto pb-4 px-2 w-full max-w-5xl justify-start lg:justify-center scrollbar-hide snap-x">
-              {categories.map((cat) => (
-                <button
-                  key={cat._id}
-                  onClick={() => handleFilterChange({ category: cat.name })}
-                  className={`flex-shrink-0 flex flex-col items-center justify-center w-28 h-28 p-3 rounded-2xl bg-white border shadow-sm transition-all snap-center group hover:shadow-md hover:-translate-y-1 ${filters.category === cat.name
-                    ? "border-blue-500 ring-2 ring-blue-100"
-                    : "border-gray-100 hover:border-blue-200"
-                    }`}
-                >
-                  <div className={`text-3xl mb-2 transition-colors ${filters.category === cat.name ? "text-blue-600" : "text-gray-400 group-hover:text-blue-500"
-                    }`}>
-                    {getCategoryIcon(cat.name)}
-                  </div>
-                  <span className={`text-xs font-medium text-center line-clamp-2 ${filters.category === cat.name ? "text-blue-700" : "text-gray-600 group-hover:text-gray-900"
-                    }`}>
-                    {cat.name}
-                  </span>
-                </button>
-              ))}
+              {/* Categories Cards - Fitting the Screen Exactly without Scrolling */}
+              <div className="flex flex-row lg:flex-col gap-2.5 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 w-full scrollbar-hide">
+                {categories.map((cat) => {
+                  const isSelected = filters.category === cat.name;
+                  return (
+                    <button
+                      key={cat._id}
+                      onClick={() => handleFilterChange({ category: cat.name })}
+                      className={`flex-shrink-0 flex flex-col items-center justify-center w-24 h-16 lg:w-full lg:h-16 px-2 py-1 rounded-2xl bg-white border transition-all ${
+                        isSelected
+                          ? "border-blue-500 ring-2 ring-blue-100 shadow-sm"
+                          : "border-gray-200 hover:border-gray-300 shadow-xs hover:shadow-sm"
+                      }`}
+                    >
+                      <div
+                        className={`mb-1 transition-colors ${
+                          isSelected ? "text-blue-600" : "text-gray-900"
+                        }`}
+                      >
+                        {getCategoryIcon(cat.name)}
+                      </div>
+                      <span
+                        className={`text-[11px] font-medium text-center truncate w-full ${
+                          isSelected ? "text-blue-600 font-bold" : "text-gray-800"
+                        }`}
+                      >
+                        {cat.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </div>
+          </aside>
 
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-
-          {/* Main Content */}
-          <main className="w-full">
-            {/* Toolbar */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-              {/* Left: Title */}
-              <h2 className="text-xl font-bold text-gray-800">
+          {/* Main Content Area */}
+          <main className="flex-1 w-full min-w-0">
+            {/* Top Toolbar matching user's reference image */}
+            <div className="bg-white px-5 py-3 rounded-2xl shadow-xs border border-gray-100 mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+              {/* Left: Section Title */}
+              <h2 className="text-lg font-bold text-gray-900 whitespace-nowrap">
                 {filters.category ? `${filters.category} Items` : "All Items"}
               </h2>
 
-              {/* Right: Actions */}
-              <div className="flex items-center gap-4 text-sm">
-                {/* Results Count */}
-                <span className="text-gray-500">
+              {/* Center: Search input */}
+              <div className="relative flex-1 max-w-md w-full mx-auto sm:mx-6">
+                <svg
+                  className="absolute left-3.5 top-2.5 w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+                <input
+                  type="text"
+                  value={filters.search}
+                  onChange={(e) => handleFilterChange({ search: e.target.value })}
+                  placeholder="Search products..."
+                  className="w-full pl-9 pr-4 py-1.5 bg-gray-50/80 border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 transition-all"
+                />
+              </div>
+
+              {/* Right: Showing results count, Sort & View Mode */}
+              <div className="flex items-center gap-3 text-xs w-full sm:w-auto justify-between sm:justify-end">
+                <span className="text-gray-500 whitespace-nowrap font-medium">
                   Showing {filteredProducts.length} results
                 </span>
 
@@ -236,43 +274,61 @@ const Shop = () => {
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="appearance-none pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-100 cursor-pointer"
+                    className="appearance-none pl-3 pr-7 py-1.5 bg-white border border-gray-200 rounded-lg text-gray-700 hover:border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer text-xs"
                   >
                     <option value="newest">Newest</option>
                     <option value="price-low">Price: Low to High</option>
                     <option value="price-high">Price: High to Low</option>
                     <option value="name">Name: A-Z</option>
                   </select>
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
                   </div>
                 </div>
 
                 {/* View Mode Toggle */}
-                <div className="flex bg-gray-50 rounded-lg p-1 border border-gray-200">
+                <div className="flex bg-gray-100 rounded-lg p-0.5 border border-gray-200">
                   <button
-                    onClick={() => setViewMode('grid')}
-                    className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}
+                    onClick={() => setViewMode("grid")}
+                    className={`p-1.5 rounded-md transition-all ${
+                      viewMode === "grid"
+                        ? "bg-white shadow-xs text-blue-600"
+                        : "text-gray-400 hover:text-gray-600"
+                    }`}
                     aria-label="Grid View"
                   >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
                   </button>
                   <button
-                    onClick={() => setViewMode('list')}
-                    className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}
+                    onClick={() => setViewMode("list")}
+                    className={`p-1.5 rounded-md transition-all ${
+                      viewMode === "list"
+                        ? "bg-white shadow-xs text-blue-600"
+                        : "text-gray-400 hover:text-gray-600"
+                    }`}
                     aria-label="List View"
                   >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" /></svg>
+                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Products */}
+            {/* Products Grid: 5 Products in One Row */}
             <div className="min-h-[500px]">
               {loading ? (
                 <div className="flex justify-center items-center h-64">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                  <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
                 </div>
               ) : (
                 <PaginationProductList
@@ -286,7 +342,7 @@ const Shop = () => {
             </div>
           </main>
         </div>
-      </Container>
+      </div>
     </div>
   );
 };

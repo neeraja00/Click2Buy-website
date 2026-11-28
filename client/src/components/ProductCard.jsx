@@ -8,6 +8,34 @@ import { addToWishlist, deleteFromWishlist } from "../redux/orebiSlice";
 import AddToCartButton from "./AddToCartButton";
 import PriceContainer from "./PriceContainer";
 import QuickViewModal from "./QuickViewModal";
+import {
+  FaTshirt,
+  FaMobileAlt,
+  FaCouch,
+  FaSprayCan,
+  FaRunning,
+  FaGamepad,
+  FaShoppingBasket,
+  FaBook,
+  FaBox,
+} from "react-icons/fa";
+
+const DEFAULT_FALLBACK_IMAGE = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80";
+
+// Helper for product category icon
+const getProductCategoryIcon = (categoryName) => {
+  if (!categoryName) return <FaBox className="w-3.5 h-3.5 text-purple-600" />;
+  const name = categoryName.toLowerCase();
+  if (name.includes("beauty") || name.includes("cosmetic")) return <FaSprayCan className="w-3.5 h-3.5 text-purple-600" />;
+  if (name.includes("fashion") || name.includes("clothing") || name.includes("shirt")) return <FaTshirt className="w-3.5 h-3.5 text-purple-600" />;
+  if (name.includes("electr") || name.includes("mobile") || name.includes("phone")) return <FaMobileAlt className="w-3.5 h-3.5 text-purple-600" />;
+  if (name.includes("furnit") || name.includes("home") || name.includes("sofa") || name.includes("kitchen")) return <FaCouch className="w-3.5 h-3.5 text-purple-600" />;
+  if (name.includes("sport") || name.includes("fitness")) return <FaRunning className="w-3.5 h-3.5 text-purple-600" />;
+  if (name.includes("toy") || name.includes("game")) return <FaGamepad className="w-3.5 h-3.5 text-purple-600" />;
+  if (name.includes("grocer") || name.includes("food")) return <FaShoppingBasket className="w-3.5 h-3.5 text-purple-600" />;
+  if (name.includes("book") || name.includes("education")) return <FaBook className="w-3.5 h-3.5 text-purple-600" />;
+  return <FaBox className="w-3.5 h-3.5 text-purple-600" />;
+};
 
 const ProductCard = ({ item, viewMode = "grid", className = "" }) => {
   const navigate = useNavigate();
@@ -15,6 +43,19 @@ const ProductCard = ({ item, viewMode = "grid", className = "" }) => {
   const { favoriteProducts } = useSelector((state) => state.orebiReducer);
   const [isHovered, setIsHovered] = useState(false);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
+  const [activeImgIndex, setActiveImgIndex] = useState(0);
+  const [imgError, setImgError] = useState(false);
+
+  // Available image list
+  const imageList = (item?.images && item.images.length > 0)
+    ? item.images
+    : item?.image
+    ? [item.image]
+    : [DEFAULT_FALLBACK_IMAGE];
+
+  const currentDisplayImage = imgError
+    ? DEFAULT_FALLBACK_IMAGE
+    : imageList[activeImgIndex] || imageList[0] || DEFAULT_FALLBACK_IMAGE;
 
   const isFavorite = favoriteProducts.some((p) => p._id === item?._id);
 
@@ -60,8 +101,10 @@ const ProductCard = ({ item, viewMode = "grid", className = "" }) => {
             >
               <img
                 className="max-w-full max-h-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.05)]"
-                src={item?.images?.[0] || item?.image}
+                src={currentDisplayImage}
                 alt={item?.name}
+                onError={() => setImgError(true)}
+                loading="lazy"
               />
             </div>
 
@@ -138,21 +181,50 @@ const ProductCard = ({ item, viewMode = "grid", className = "" }) => {
           </button>
 
           {item?.offer && (
-            <div className={`absolute top-5 left-5 bg-slate-900 text-white text-[9px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest transition-all duration-500 ${isHovered ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"}`}>
-              {item?.discountedPercentage}% Off
+            <div className={`absolute top-5 left-5 bg-gradient-to-r from-red-600 to-pink-600 text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wider shadow-md transition-all duration-500 ${isHovered ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"}`}>
+              {item?.offerLabel || `${item?.discountedPercentage}% Off`}
             </div>
           )}
 
           <div
             onClick={handleProductDetails}
-            className="w-full h-full cursor-pointer transition-transform duration-1000 group-hover:scale-110 flex items-center justify-center"
+            className="w-full h-full cursor-pointer transition-transform duration-1000 group-hover:scale-110 flex items-center justify-center relative"
           >
             <img
               className="max-w-full max-h-full object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.08)] group-hover:drop-shadow-[0_30px_60px_rgba(0,0,0,0.12)] transition-all duration-700"
-              src={item?.images?.[0] || item?.image}
+              src={currentDisplayImage}
               alt={item?.name}
+              onError={() => setImgError(true)}
+              loading="lazy"
             />
           </div>
+
+          {/* Multiple Image Dots Indicator if more than 1 image */}
+          {imageList.length > 1 && (
+            <div
+              className={`absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 p-1 bg-white/70 backdrop-blur-md rounded-full border border-gray-200 transition-opacity duration-300 z-10 ${
+                isHovered ? "opacity-100" : "opacity-0"
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {imageList.slice(0, 4).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setActiveImgIndex(idx);
+                    setImgError(false);
+                  }}
+                  className={`w-2 h-2 rounded-full transition-all ${
+                    activeImgIndex === idx
+                      ? "bg-blue-600 scale-125"
+                      : "bg-gray-300 hover:bg-gray-500"
+                  }`}
+                  aria-label={`Image thumbnail ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
 
           {/* Quick Look Hidden until hover */}
           <button
@@ -163,24 +235,26 @@ const ProductCard = ({ item, viewMode = "grid", className = "" }) => {
           </button>
         </div>
 
-        {/* Info Section */}
-        <div className="p-7 flex flex-col">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-[10px] font-black tracking-widest text-blue-600 uppercase">{item?.brand || "Garnier"}</span>
-            {item?.badge && (
-              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" title="In Stock" />
-            )}
+        {/* Info Section matching user's design */}
+        <div className="p-4 flex flex-col">
+          <div className="flex justify-between items-center mb-1.5">
+            <span className="text-[11px] font-bold tracking-wider text-slate-800 uppercase">
+              {item?.brand || "Click2Buy"}
+            </span>
+            <span className="p-1 rounded-md bg-purple-50 text-purple-700" title={item?.category}>
+              {getProductCategoryIcon(item?.category)}
+            </span>
           </div>
 
           <h3
             onClick={handleProductDetails}
-            className="text-lg font-bold text-slate-900 leading-tight cursor-pointer hover:text-blue-600 transition-colors line-clamp-1 mb-2"
+            className="text-sm font-bold text-slate-900 leading-snug cursor-pointer hover:text-blue-600 transition-colors line-clamp-2 mb-1.5 min-h-[2.5rem]"
           >
             {item?.name}
           </h3>
 
-          <div className="mb-6">
-            <PriceContainer item={item} className="text-2xl font-black text-slate-900 tabular-nums" />
+          <div className="mb-2">
+            <PriceContainer item={item} className="text-base font-bold text-slate-900 tabular-nums" />
           </div>
 
           {/* Action Section - Modern Pill Button */}

@@ -45,15 +45,16 @@ const NewArrivals = () => {
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const endpoint = `${config?.baseUrl}/api/products?_type=new_arrivals`;
+  const endpoint = `${config?.baseUrl}/api/products?_type=new_arrivals&_perPage=4`;
 
   useEffect(() => {
     const getProducts = async () => {
       setLoading(true);
       try {
         const data = await getData(endpoint);
-        // Handle the new API response format that includes success field
-        setProducts(data?.products || []);
+        // Handle the new API response format and guarantee top 4 newly arrived products
+        const list = data?.products || [];
+        setProducts(list.slice(0, 4));
       } catch (error) {
         console.error("Error fetching products:", error);
         setProducts([]);
@@ -97,27 +98,14 @@ const NewArrivals = () => {
         {/* <Link to={"/shop"}>See all</Link> */}
       </div>
 
-      {/* Conditionally render slider or grid based on product count */}
-      {products && products.length > 3 ? (
-        // Use slider when more than 3 products
-        <Slider {...settings}>
-          {products?.map((item) => (
-            <div key={item?._id} className="px-2">
-              <ProductCard item={item} />
-            </div>
-          ))}
-        </Slider>
-      ) : (
-        // Use simple grid when 3 or fewer products
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {products?.map((item) => (
+      {/* Display 4 newly arrived products in a responsive grid */}
+      {products && products.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {products.slice(0, 4).map((item) => (
             <ProductCard item={item} key={item?._id} />
           ))}
         </div>
-      )}
-
-      {/* Show message when no products */}
-      {(!products || products.length === 0) && (
+      ) : (
         <div className="text-center py-8 text-gray-500">
           <p>No new arrivals available at the moment.</p>
         </div>
