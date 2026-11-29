@@ -7,7 +7,6 @@ import { IoMdAdd } from "react-icons/io";
 import {
   FaList,
   FaUsers,
-  FaBox,
   FaChevronDown,
   FaChevronRight,
   FaFileInvoice,
@@ -75,10 +74,10 @@ const Sidebar = () => {
       path: "/users",
     },
     {
-      title: "Marketing", // Placeholder for "Marketing" in image if needed, using Contacts for now
+      title: "Contacts",
       icon: <FaEnvelope />,
       path: "/contacts",
-      label: "Contacts"
+      label: "Contacts",
     },
     {
       title: "Docs",
@@ -96,20 +95,21 @@ const Sidebar = () => {
     if (item.isCategory) {
       const isExpanded = expandedCategories[item.title];
       return (
-        <div key={item.title} className="mb-2">
+        <div key={item.title} className="mb-1">
           <button
             onClick={() => toggleCategory(item.title)}
-            className="w-full flex items-center justify-between gap-3 px-4 py-3 text-white/70 hover:text-white transition-colors group"
+            className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-gray-600 hover:text-gray-900 transition-colors group rounded-xl hover:bg-gray-50 text-xs font-semibold"
           >
             <div className="flex items-center gap-3">
-              <span className="text-xl">{item.icon}</span>
-              <span className="font-medium">{item.title}</span>
+              <span className="text-base text-gray-500 group-hover:text-gray-900">{item.icon}</span>
+              <span>{item.title}</span>
             </div>
-            <span>{isExpanded ? <FaChevronDown /> : <FaChevronRight />}</span>
+            <span className="text-gray-400 text-xs">{isExpanded ? <FaChevronDown /> : <FaChevronRight />}</span>
           </button>
           <div
-            className={`ml-6 space-y-1 overflow-hidden transition-all duration-300 ${isExpanded ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-              }`}
+            className={`ml-4 pl-2 border-l border-gray-100 space-y-1 overflow-hidden transition-all duration-300 ${
+              isExpanded ? "max-h-96 opacity-100 mt-1" : "max-h-0 opacity-0"
+            }`}
           >
             {item.children?.map((child) => renderNavItem(child, true))}
           </div>
@@ -122,45 +122,46 @@ const Sidebar = () => {
         key={item.title}
         to={item.path}
         className={({ isActive }) =>
-          `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 mb-1 ${isActive
-            ? "bg-white text-black font-bold shadow-md"
-            : "text-gray-400 hover:text-white hover:bg-white/10"
-          } ${isChild ? "text-xs py-2" : "text-sm"}`
+          `flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 mb-1 ${
+            isActive
+              ? "bg-[#252830] text-white font-semibold shadow-md shadow-slate-900/10"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/70 font-medium"
+          } ${isChild ? "text-xs py-2" : "text-xs"}`
         }
       >
-        <span className="text-lg">{item.icon}</span>
-        <span className="font-medium">{item.label || item.title}</span>
+        <span className="text-base">{item.icon}</span>
+        <span>{item.label || item.title}</span>
       </NavLink>
     );
   };
 
   return (
-    <div className="flex flex-col h-full text-white">
+    <div className="flex flex-col h-full bg-white text-gray-900 px-3 py-6">
       {/* Header / Logo */}
-      <div className="p-6 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center">
-            <span className="font-bold text-lg">C</span>
+      <div className="px-2 mb-8">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full border-2 border-gray-900 flex items-center justify-center">
+            <span className="font-bold text-sm text-gray-900">C</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Click2Buy</h1>
+          <h1 className="text-xl font-bold tracking-tight text-gray-900">Click2Buy</h1>
         </div>
       </div>
 
       {/* Nav Items */}
-      <nav className="flex-1 px-2 space-y-1 overflow-y-auto scrollbar-hide">
+      <nav className="flex-1 space-y-1 overflow-y-auto scrollbar-hide px-1">
         {sidebarItems.map((item) => renderNavItem(item))}
       </nav>
 
       {/* Footer / Logout */}
-      <div className="p-4 mt-auto">
+      <div className="pt-4 border-t border-gray-100 px-1 mt-auto">
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-xl transition-all w-full"
+          className="flex items-center gap-3 px-3.5 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 rounded-xl transition-all w-full text-xs font-semibold"
         >
-          <FaSignOutAlt className="text-xl" />
-          <span className="font-medium">Log out</span>
+          <FaSignOutAlt className="text-base text-gray-500" />
+          <span>Log out</span>
         </button>
-        <div className="mt-4 px-4 text-xs text-white/30">
+        <div className="mt-3 px-3.5 text-[10px] text-gray-400 font-medium">
           © 2025 Click2Buy Admin
         </div>
       </div>

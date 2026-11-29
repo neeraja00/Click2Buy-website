@@ -23,7 +23,7 @@ function App() {
   const { token } = useSelector((state) => state.auth);
 
   return (
-    <main className="bg-black min-h-screen font-sans flex overflow-hidden">
+    <main className="bg-[#f0f4f8] min-h-screen font-sans flex overflow-hidden">
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
@@ -34,21 +34,21 @@ function App() {
           path="/*"
           element={
             <ProtectedRoute>
-              <div className="flex w-full h-screen p-4 gap-4">
-                {/* Sidebar - Fixed Left */}
-                <div className="w-64 flex-shrink-0 hidden lg:block">
+              <div className="flex w-full h-screen">
+                {/* Sidebar - Clean White Left Bar */}
+                <div className="w-60 flex-shrink-0 hidden lg:block bg-white border-r border-gray-200/80 shadow-xs z-20">
                   <Sidebar />
                 </div>
 
-                {/* Main Content - Clean Floating White Card */}
-                <div className="flex-1 bg-white border border-gray-200 rounded-[2.5rem] overflow-hidden shadow-2xl relative flex flex-col">
+                {/* Main Content Area */}
+                <div className="flex-1 bg-[#f0f4f8] overflow-hidden flex flex-col relative">
                   {/* Navbar at top */}
-                  <div className="sticky top-0 z-50 bg-white border-b border-gray-100">
+                  <div className="sticky top-0 z-50 bg-[#f0f4f8]/90 backdrop-blur-md">
                     <Navbar />
                   </div>
 
-                  <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
-                    {/* <ScrollToTop /> - handled by router usually, but can keep if needed */}
+                  <div className="flex-1 overflow-y-auto px-8 py-5 scrollbar-hide">
+                    {/* Routes */}
                     <Routes>
                       <Route path="/" element={<Home />} />
                       <Route path="/analytics" element={<Analytics />} />
