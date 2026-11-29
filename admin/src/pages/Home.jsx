@@ -182,15 +182,15 @@ const Home = () => {
       {
         label: 'Orders',
         data: analyticsData.orders,
-        backgroundColor: 'rgba(139, 92, 246, 0.7)', // Purple-500
-        borderRadius: 4,
+        backgroundColor: '#000000', // Solid Black
+        borderRadius: 6,
       },
       {
         label: 'Revenue',
         data: analyticsData.revenue,
-        backgroundColor: 'rgba(236, 72, 153, 0.7)', // Pink-500
+        backgroundColor: '#9ca3af', // Gray-400
         yAxisID: 'y1',
-        borderRadius: 4,
+        borderRadius: 6,
       },
     ],
   };
@@ -242,42 +242,36 @@ const Home = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Cards Row */}
+      {/* Top Cards Row in Black & White / Minimalist Style */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        {/* Orders Card - Light Blue/Cyan Gradient Effect */}
-        <div className="relative overflow-hidden rounded-3xl p-6 shadow-sm bg-[#e0f2fe]">
-          {/* Soft decorative blur */}
-          <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#bae6fd] rounded-full blur-3xl opacity-50 pointer-events-none"></div>
-
+        {/* Orders Card - Black & White Contrast Card */}
+        <div className="relative overflow-hidden rounded-3xl p-6 shadow-xs border border-gray-200 bg-white hover:border-black transition-colors">
           <div className="relative z-10 flex items-start justify-between">
-            <div className="p-3 bg-white rounded-xl shadow-sm text-cyan-500">
-              <FaFileInvoice size={24} />
+            <div className="p-3 bg-gray-100 rounded-xl shadow-xs text-black">
+              <FaFileInvoice size={22} />
             </div>
-            <span className="bg-cyan-600 text-white text-xs font-bold px-2 py-1 rounded-full">+20</span>
+            <span className="bg-black text-white text-xs font-bold px-2.5 py-1 rounded-full">Orders</span>
           </div>
 
           <div className="relative z-10 mt-4">
-            <h3 className="text-3xl font-bold text-gray-800">{stats.totalOrders}</h3>
-            <p className="text-cyan-800 font-medium">Orders</p>
+            <h3 className="text-3xl font-extrabold text-gray-900 tracking-tight">{stats.totalOrders}</h3>
+            <p className="text-gray-500 font-medium text-sm mt-0.5">Total Orders</p>
           </div>
         </div>
 
-        {/* Revenue Card - Pink/Rose Gradient Effect */}
-        <div className="relative overflow-hidden rounded-3xl p-6 shadow-sm bg-[#fce7f3]">
-          {/* Soft decorative blur */}
-          <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#fbcfe8] rounded-full blur-3xl opacity-50 pointer-events-none"></div>
-
+        {/* Revenue Card - Solid Black Card */}
+        <div className="relative overflow-hidden rounded-3xl p-6 shadow-md bg-black text-white">
           <div className="relative z-10 flex items-start justify-between">
-            <div className="p-3 bg-white rounded-xl shadow-sm text-pink-500">
-              <FaWallet size={24} />
+            <div className="p-3 bg-white/10 rounded-xl text-white">
+              <FaWallet size={22} />
             </div>
-            <span className="bg-pink-600 text-white text-xs font-bold px-2 py-1 rounded-full">+$840.00</span>
+            <span className="bg-white text-black text-xs font-bold px-2.5 py-1 rounded-full">Revenue</span>
           </div>
 
           <div className="relative z-10 mt-4">
-            <h3 className="text-3xl font-bold text-gray-800">{formatCurrency(stats.totalRevenue)}</h3>
-            <p className="text-pink-800 font-medium">Total Revenue</p>
+            <h3 className="text-3xl font-extrabold text-white tracking-tight">{formatCurrency(stats.totalRevenue)}</h3>
+            <p className="text-gray-300 font-medium text-sm mt-0.5">Total Revenue</p>
           </div>
         </div>
       </div>

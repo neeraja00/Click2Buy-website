@@ -122,13 +122,13 @@ const Sidebar = () => {
         key={item.title}
         to={item.path}
         className={({ isActive }) =>
-          `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 mb-1 ${isActive
-            ? "bg-white/10 text-white font-semibold backdrop-blur-sm"
-            : "text-white/70 hover:text-white hover:bg-white/5"
-          } ${isChild ? "text-sm py-2" : ""}`
+          `flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 mb-1 ${isActive
+            ? "bg-white text-black font-bold shadow-md"
+            : "text-gray-400 hover:text-white hover:bg-white/10"
+          } ${isChild ? "text-xs py-2" : "text-sm"}`
         }
       >
-        <span className="text-xl">{item.icon}</span>
+        <span className="text-lg">{item.icon}</span>
         <span className="font-medium">{item.label || item.title}</span>
       </NavLink>
     );

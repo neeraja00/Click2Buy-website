@@ -23,7 +23,7 @@ function App() {
   const { token } = useSelector((state) => state.auth);
 
   return (
-    <main className="bg-[#4338ca] min-h-screen font-sans flex overflow-hidden">
+    <main className="bg-black min-h-screen font-sans flex overflow-hidden">
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
@@ -40,11 +40,10 @@ function App() {
                   <Sidebar />
                 </div>
 
-                {/* Main Content - Floating White Card */}
-                <div className="flex-1 bg-[#f3f4f6] rounded-[2.5rem] overflow-hidden shadow-2xl relative flex flex-col">
-                  {/* Navbar is now part of the content area header in the design, 
-                      but for now we place it at top of this container */}
-                  <div className="sticky top-0 z-50 bg-[#f3f4f6]">
+                {/* Main Content - Clean Floating White Card */}
+                <div className="flex-1 bg-white border border-gray-200 rounded-[2.5rem] overflow-hidden shadow-2xl relative flex flex-col">
+                  {/* Navbar at top */}
+                  <div className="sticky top-0 z-50 bg-white border-b border-gray-100">
                     <Navbar />
                   </div>
 
