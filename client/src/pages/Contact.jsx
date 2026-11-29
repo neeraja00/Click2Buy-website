@@ -1,24 +1,27 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaRegPaperPlane } from "react-icons/fa";
+import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaPaperPlane } from "react-icons/fa";
 import Container from "../components/Container";
 
 const ContactCard = ({ icon: Icon, title, content, subContent, delay }) => (
   <motion.div
-    initial={{ opacity: 0, y: 30 }}
+    initial={{ opacity: 0, y: 15 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
-    transition={{ delay, duration: 0.6 }}
-    className="bg-white/80 backdrop-blur-md border border-slate-100 p-8 rounded-[2rem] text-center hover:shadow-2xl hover:shadow-blue-500/5 transition-all group relative overflow-hidden shadow-xl shadow-slate-200/50"
+    transition={{ delay, duration: 0.4 }}
+    className="bg-white border border-gray-100 p-5 rounded-2xl text-center shadow-sm hover:shadow-md transition-all group"
   >
-    <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/10 to-indigo-600/10 rounded-[2rem] blur opacity-0 group-hover:opacity-100 transition duration-500"></div>
-    <div className="relative z-10 text-blue-600 text-3xl mb-4 flex justify-center w-14 h-14 bg-blue-50 rounded-2xl mx-auto items-center">
-      <Icon className="w-6 h-6" />
+    <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl mx-auto flex items-center justify-center mb-2.5">
+      <Icon className="w-4 h-4" />
     </div>
-    <h3 className="text-xl font-bold text-slate-900 mb-2">{title}</h3>
-    <div className="text-slate-600 font-medium mb-1">{content}</div>
-    {subContent && <div className="text-slate-400 text-xs uppercase tracking-widest font-bold">{subContent}</div>}
+    <h3 className="text-sm font-bold text-gray-900 mb-1">{title}</h3>
+    <div className="text-xs font-semibold text-gray-800 mb-0.5">{content}</div>
+    {subContent && (
+      <div className="text-[10px] text-gray-400 uppercase tracking-wider font-medium">
+        {subContent}
+      </div>
+    )}
   </motion.div>
 );
 
@@ -70,124 +73,119 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fdfeff] text-slate-900 relative overflow-hidden">
-      {/* Soft Background Animated Blobs */}
-      <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] bg-blue-50 rounded-full mix-blend-multiply filter blur-[100px] opacity-70 animate-blob pointer-events-none" />
-      <div className="absolute bottom-[10%] left-[-5%] w-[35%] h-[35%] bg-indigo-50 rounded-full mix-blend-multiply filter blur-[100px] opacity-70 animate-blob animation-delay-2000 pointer-events-none" />
-      <div className="absolute top-[40%] left-[20%] w-[30%] h-[30%] bg-pink-50 rounded-full mix-blend-multiply filter blur-[100px] opacity-50 animate-blob animation-delay-4000 pointer-events-none" />
-
-      <Container className="relative z-10 py-24">
-        <div className="max-w-7xl mx-auto">
-          {/* Header Section */}
+    <div className="min-h-screen bg-[#F8FAFC] text-gray-900">
+      <Container className="py-10 md:py-14">
+        <div className="max-w-6xl mx-auto">
+          
+          {/* Header Section matching reference image */}
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-24"
+            transition={{ duration: 0.5 }}
+            className="text-center mb-10"
           >
-            <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tight text-slate-900">
-              Contact <span className="text-blue-600">Us</span>
+            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900">
+              Contact <span className="text-[#2563EB]">Us</span>
             </h1>
           </motion.div>
 
-          {/* Main Grid Content */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Contact Info Column */}
-            <div className="lg:col-span-4 grid grid-cols-1 gap-6">
+          {/* Main Layout Grid matching image */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left Column: Decreased Card Width for Small Cards */}
+            <div className="lg:col-span-4 flex flex-col gap-4 max-w-sm mx-auto w-full">
               <ContactCard
                 icon={FaEnvelope}
                 title="Email Support"
                 content="click2buy@support.com"
-                subContent="Expert help in 24h"
+                subContent="EXPERT HELP IN 24H"
                 delay={0.1}
               />
               <ContactCard
                 icon={FaPhone}
                 title="Direct Call"
                 content="+91 98765 43210"
-                subContent="Mon - Sat, 9am - 6pm"
+                subContent="MON - SAT, 9AM - 6PM"
                 delay={0.2}
               />
               <ContactCard
                 icon={FaMapMarkerAlt}
                 title="Our Studio"
                 content="Silicon Valley, Sector 4, Bangalore, KA - 560001"
-                subContent="The Heart of Innovation"
+                subContent="THE HEART OF INNOVATION"
                 delay={0.3}
               />
             </div>
 
-            {/* Form Column */}
+            {/* Right Column: Send an Inquiry Form */}
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
+              initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="lg:col-span-8 relative group"
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-8 bg-white border border-gray-100 p-8 md:p-10 rounded-3xl shadow-xs"
             >
-              <div className="absolute -inset-1 bg-gradient-to-r from-blue-100 to-indigo-100 rounded-[2.5rem] blur opacity-50 group-hover:opacity-100 transition duration-1000"></div>
-              <div className="relative bg-white/70 backdrop-blur-2xl border border-white/40 p-8 md:p-16 rounded-[2.5rem] h-full shadow-2xl shadow-blue-500/5">
-                <div className="flex items-center gap-4 mb-10">
-                  <div className="w-1.5 h-10 bg-blue-600 rounded-full"></div>
-                  <h2 className="text-3xl font-black text-slate-900">Send an Inquiry</h2>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-1.5 h-6 bg-[#2563EB] rounded-full"></div>
+                <h2 className="text-xl font-bold text-gray-900">Send an Inquiry</h2>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-gray-800">Full Name</label>
+                    <input
+                      type="text"
+                      name="clientName"
+                      value={formData.clientName}
+                      onChange={handleChange}
+                      placeholder="John Doe"
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all text-xs text-gray-900 placeholder:text-gray-400 font-medium"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-gray-800">Email Address</label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="john@example.com"
+                      className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all text-xs text-gray-900 placeholder:text-gray-400 font-medium"
+                    />
+                  </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <label className="text-sm font-bold text-slate-700 ml-1">Full Name</label>
-                      <input
-                        type="text"
-                        name="clientName"
-                        value={formData.clientName}
-                        onChange={handleChange}
-                        placeholder="John Doe"
-                        className="w-full bg-slate-50/50 border border-slate-200 rounded-2xl px-6 py-5 outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all text-slate-900 placeholder:text-slate-400 font-medium"
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <label className="text-sm font-bold text-slate-700 ml-1">Email Address</label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="john@example.com"
-                        className="w-full bg-slate-50/50 border border-slate-200 rounded-2xl px-6 py-5 outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all text-slate-900 placeholder:text-slate-400 font-medium"
-                      />
-                    </div>
-                  </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-800">How can we assist you?</label>
+                  <textarea
+                    name="messages"
+                    value={formData.messages}
+                    onChange={handleChange}
+                    placeholder="Share the details of your request..."
+                    rows="4"
+                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all text-xs text-gray-900 placeholder:text-gray-400 font-medium resize-none"
+                  ></textarea>
+                </div>
 
-                  <div className="space-y-3">
-                    <label className="text-sm font-bold text-slate-700 ml-1">How can we assist you?</label>
-                    <textarea
-                      name="messages"
-                      value={formData.messages}
-                      onChange={handleChange}
-                      placeholder="Share the details of your request..."
-                      rows="5"
-                      className="w-full bg-slate-50/50 border border-slate-200 rounded-2xl px-6 py-5 outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-500/10 transition-all text-slate-900 placeholder:text-slate-400 font-medium resize-none"
-                    ></textarea>
-                  </div>
-
-                  <motion.button
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
-                    disabled={loading}
-                    className="w-full bg-blue-600 text-white font-bold py-6 rounded-2xl shadow-xl shadow-blue-500/20 hover:bg-blue-700 hover:shadow-blue-500/30 transition-all flex items-center justify-center gap-4 disabled:opacity-50"
-                  >
-                    {loading ? (
-                      <div className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    ) : (
-                      <>
-                        <span className="text-lg">Send Message</span>
-                        <FaRegPaperPlane className="text-lg" />
-                      </>
-                    )}
-                  </motion.button>
-                </form>
-              </div>
+                <motion.button
+                  whileHover={{ scale: 1.005 }}
+                  whileTap={{ scale: 0.995 }}
+                  disabled={loading}
+                  className="w-full bg-[#2563EB] text-white font-semibold py-3.5 rounded-xl shadow-md shadow-blue-200 hover:bg-blue-700 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 text-sm mt-3"
+                >
+                  {loading ? (
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  ) : (
+                    <>
+                      <span>Send Message</span>
+                      <FaPaperPlane className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </motion.button>
+              </form>
             </motion.div>
+
           </div>
         </div>
       </Container>
@@ -196,8 +194,3 @@ const Contact = () => {
 };
 
 export default Contact;
-
-
-
-
-
